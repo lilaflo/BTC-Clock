@@ -170,7 +170,7 @@ h1 {
 }
 
 small {
-  font-family: sans-serif;
+  font-family: monospace;
   font-size: 85%;
   display: block;
   color: orange;
@@ -187,13 +187,13 @@ select {
   color: #fff;
   margin-top: 20px;
   position: fixed;
-  top: 50px;
-  right: 30px;
+  top: 55px;
+  right: 35px;
 }
 
 /* make the active border orange */
 select:focus {
-  outline-color: orange;
+  outline: none;
 }
 
 @keyframes pulsate {

@@ -14,7 +14,8 @@
       {
         "title": "BTC Clock",
         "width": 750,
-        "height": 330
+        "height": 330,
+        "resizable": false
       }
     ],
     "security": {

@@ -8,6 +8,8 @@ const colorNeutral = "#ffa500";
 
 const locale = ref<string>("en-US");
 
+const currencyCodes = ["EUR", "USD", "GBP", "CAD", "AUD", "NZD", "CHF"];
+
 const refreshInterval: number = 60000;
 const currencyCode = ref<string>("EUR");
 const btcPrice = ref<number>(0);
@@ -120,9 +122,13 @@ onUnmounted(() => {
 
 <template>
   <main class="container">
+    <img src="./assets/background.svg" class="background" alt="" />
     <template v-if="btcPrice">
       <h1 :style="headlineStyle">
-        Current BTC Price: {{ numberFormat(btcPrice) }}
+        <p>Current</p>
+        <p>BTC</p>
+        <p>Price</p>
+        <p>{{ numberFormat(btcPrice) }}</p>
       </h1>
       <small>Last updated: {{ latestUpdate.toLocaleTimeString() }}</small>
     </template>
@@ -134,17 +140,13 @@ onUnmounted(() => {
       :options="chartOptions"
       :series="series"
       :width="700"
-      :height="200"
+      :height="210"
     ></apexchart>
 
     <select v-model="currencyCode">
-      <option value="EUR">EUR</option>
-      <option value="USD">USD</option>
-      <option value="GBP">GBP</option>
-      <option value="CAD">CAD</option>
-      <option value="AUD">AUD</option>
-      <option value="NZD">NZD</option>
-      <option value="CHF">CHF</option>
+      <option v-for="code in currencyCodes" :value="code">
+        {{ code }}
+      </option>
     </select>
   </main>
 </template>
@@ -157,9 +159,29 @@ onUnmounted(() => {
   flex-direction: column;
   justify-content: center;
   text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  opacity: 0.5;
+}
+
+p {
+  margin: 0;
 }
 
 h1 {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
   font-family: "led";
   font-size: 50px;
   padding: 0;

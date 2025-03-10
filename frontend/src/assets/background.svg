@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="750" height="300" viewBox="0 0 750 300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="blur">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="2" />
+    </filter>
+  </defs>
+  <style>
+    .circle {
+    fill: rgba(255, 165, 0, 0.13);
+    filter: url(#blur);
+    }
+    .layer1 {
+    animation: slideUp 20s linear infinite;
+    }
+    .layer2 {
+    animation: slideUp 15s linear infinite;
+    }
+    .layer3 {
+    animation: slideUp 10s linear infinite;
+    }
+    .layer1:nth-child(2) { animation-delay: -5s; }
+    .layer1:nth-child(3) { animation-delay: -10s; }
+    .layer2:nth-child(5) { animation-delay: -3s; }
+    .layer2:nth-child(6) { animation-delay: -7s; }
+    .layer3:nth-child(8) { animation-delay: -2s; }
+    .layer3:nth-child(9) { animation-delay: -5s; }
+    @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(-100%); }
+    }
+  </style>
+  <!-- Layer 1 - Slowest -->
+  <circle class="circle layer1" cx="150" cy="250" r="8" />
+  <circle class="circle layer1" cx="450" cy="280" r="12" />
+  <circle class="circle layer1" cx="600" cy="200" r="6" />
+  <!-- Layer 2 - Medium -->
+  <circle class="circle layer2" cx="200" cy="220" r="10" />
+  <circle class="circle layer2" cx="350" cy="260" r="7" />
+  <circle class="circle layer2" cx="550" cy="240" r="9" />
+  <!-- Layer 3 - Fastest -->
+  <circle class="circle layer3" cx="100" cy="230" r="5" />
+  <circle class="circle layer3" cx="300" cy="270" r="8" />
+  <circle class="circle layer3" cx="650" cy="250" r="11" />
+</svg> 

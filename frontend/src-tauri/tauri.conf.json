@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "btcclock",
+  "productName": "BTC Clock",
   "version": "0.1.0",
   "identifier": "com.btcclock.app",
   "build": {
@@ -13,8 +13,8 @@
     "windows": [
       {
         "title": "BTC Clock",
-        "width": 800,
-        "height": 650
+        "width": 750,
+        "height": 330
       }
     ],
     "security": {

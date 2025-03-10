@@ -1,19 +1,20 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from "vue";
+import { ref, onMounted, onUnmounted, watch } from "vue";
 import { get_current_btc_price as fetchBtcPrice } from "./BtcPriceFetcher";
 
-const colorBad = "#920a0a";
-const colorGood = "#2f8b0a";
-const colorNeutral = "#fff";
+const colorBad = "#dd0a0a";
+const colorGood = "#2ffb0a";
+const colorNeutral = "#ffa500";
 
-const viewportWidth = ref<number>(window.innerWidth);
+const locale = ref<string>("en-US");
+
 const refreshInterval: number = 60000;
 const currencyCode = ref<string>("EUR");
 const btcPrice = ref<number>(0);
 const latestUpdate = ref<Date>(new Date());
 
 const formatPrice = (price: number) => {
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat(locale.value, {
     style: "currency",
     currency: currencyCode.value,
     minimumFractionDigits: 0,
@@ -21,34 +22,53 @@ const formatPrice = (price: number) => {
   }).format(price);
 };
 
+const numberFormat = (price: number) => {
+  return new Intl.NumberFormat(locale.value, {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(price);
+};
+
+watch(currencyCode, () => {
+  updatePrices();
+});
+
 const chartOptions = {
   chart: {
-    height: 230,
-    foreColor: "#fff",
+    foreColor: colorNeutral,
     background: "transparent",
     id: "btc-price",
+    toolbar: {
+      show: false,
+    },
   },
   stroke: {
-    width: 4,
+    // width: 4,
     curve: "smooth",
   },
   grid: {
-    borderColor: "#fff",
+    borderColor: colorNeutral,
   },
   tooltip: {
     theme: "dark",
-  },
-  fill: {
-    gradient: {
-      enabled: true,
-      opacityFrom: 0.55,
-      opacityTo: 0,
+    x: {
+      format: "dd MMM yyyy HH:mm",
     },
   },
   xaxis: {
     type: "datetime",
+    labels: {
+      color: colorNeutral,
+      datetimeUTC: false,
+    },
+    axisBorder: {
+      color: colorNeutral,
+    },
+    axisTicks: {
+      color: colorNeutral,
+    },
   },
-  colors: ["#fff"],
+  colors: [`${colorNeutral}55`],
   yaxis: {
     labels: {
       formatter: formatPrice,
@@ -94,24 +114,38 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
-  if (flashInterval) {
-    clearInterval(flashInterval);
-  }
+  flashInterval && clearInterval(flashInterval);
 });
 </script>
 
 <template>
   <main class="container">
-    <h1 :style="headlineStyle" v-if="btcPrice">
-      Current BTC Price: {{ formatPrice(btcPrice) }}
-      <small>{{ latestUpdate.toLocaleTimeString() }}</small>
-    </h1>
-    <h1 v-else>Loading...</h1>
+    <template v-if="btcPrice">
+      <h1 :style="headlineStyle">
+        Current BTC Price: {{ numberFormat(btcPrice) }}
+      </h1>
+      <small>Last updated: {{ latestUpdate.toLocaleTimeString() }}</small>
+    </template>
+    <template v-else>
+      <h1>Loading...</h1>
+    </template>
+
     <apexchart
       :options="chartOptions"
       :series="series"
-      :width="viewportWidth - 50"
+      :width="700"
+      :height="200"
     ></apexchart>
+
+    <select v-model="currencyCode">
+      <option value="EUR">EUR</option>
+      <option value="USD">USD</option>
+      <option value="GBP">GBP</option>
+      <option value="CAD">CAD</option>
+      <option value="AUD">AUD</option>
+      <option value="NZD">NZD</option>
+      <option value="CHF">CHF</option>
+    </select>
   </main>
 </template>
 
@@ -124,55 +158,86 @@ onUnmounted(() => {
   justify-content: center;
   text-align: center;
 }
+
+h1 {
+  font-family: "led";
+  font-size: 50px;
+  padding: 0;
+  margin: 0 0 5px;
+  transition: color 0.5s ease;
+  text-shadow: 0 0 10px rgba(246, 235, 20, 0.7);
+  animation: pulsate 2s ease-in-out infinite;
+}
+
+small {
+  font-family: sans-serif;
+  font-size: 85%;
+  display: block;
+  color: orange;
+  opacity: 0.7;
+}
+
+select {
+  font-family: "led";
+  font-size: 20px;
+  padding: 10px;
+  border: none;
+  border-radius: 5px;
+  background: #000;
+  color: #fff;
+  margin-top: 20px;
+  position: fixed;
+  top: 50px;
+  right: 30px;
+}
+
+/* make the active border orange */
+select:focus {
+  outline-color: orange;
+}
+
+@keyframes pulsate {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 1;
+  }
+}
 </style>
 <style>
+@font-face {
+  font-family: "led";
+  src: url("/fonts/led.woff2") format("woff2");
+}
 body,
 html {
   margin: 0;
   padding: 0;
 }
-h1 small {
-  font-size: 10px;
-}
 body {
   height: 100vh;
   width: 100vw;
   overflow: hidden;
-  /* Gradient background */
-  background: linear-gradient(
-    to bottom right,
-    rgb(247, 147, 26),
-    rgb(218, 128, 19)
-  );
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: linear-gradient(to bottom right, rgb(130, 75, 8), rgb(61, 35, 4));
   /* Prevent text selection */
   user-select: none;
-  /* Prevent text highlighting */
   -webkit-user-select: none;
   -moz-user-select: none;
   -ms-user-select: none;
 }
 :root {
-  font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 400;
-
-  color: #0f0f0f;
-  background-color: #f6f6f6;
-
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
-}
-h1 {
-  transition: color 0.5s ease;
-}
-.flash-red {
-  color: #fc7272;
-}
-.flash-green {
-  color: #9af974;
 }
 </style>

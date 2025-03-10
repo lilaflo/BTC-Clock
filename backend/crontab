@@ -1,0 +1,1 @@
+*/5 * * * * cd /app && bun crontab.ts >> /app/cron.log 2>&1

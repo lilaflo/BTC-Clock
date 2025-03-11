@@ -30,13 +30,16 @@
         </option>
       </select>
     </div>
+    <footer>
+      <p>BTC Clock v{{ version }}</p>
+    </footer>
   </div>
 </template>
 
 <script setup lang="ts">
 import { useSettingsStore } from "../stores/settings";
 import { PropType, ref } from "vue";
-
+import { version } from "../../package.json";
 const currentAudio = ref<HTMLAudioElement | null>(null);
 const props = defineProps({
   show: {
@@ -74,6 +77,15 @@ const playAlarmSound = async () => {
 </script>
 
 <style scoped>
+footer {
+  position: absolute;
+  bottom: 100px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 12px;
+  opacity: 0.5;
+}
 .row {
   display: flex;
   flex-direction: row;
@@ -82,6 +94,7 @@ const playAlarmSound = async () => {
   margin-bottom: 15px;
 }
 .settings {
+  position: relative;
   padding: 20px;
   color: white;
   position: fixed;

@@ -1,43 +1,74 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch } from "vue";
+import { ref, onMounted, watch } from "vue";
+import { useSettingsStore } from "./stores/settings";
 import { get_current_btc_price as fetchBtcPrice } from "./BtcPriceFetcher";
+import Settings from "./components/Settings.vue";
 
-const colorBad = "#dd0a0a";
-const colorGood = "#2ffb0a";
-const colorNeutral = "#ffa500";
+const settings = useSettingsStore();
+const showSettings = ref(false);
+const currentAudio = ref<HTMLAudioElement | null>(null);
 
-const locale = ref<string>("en-US");
+const calculateNextUpdate = () => {
+  const now = new Date();
+  const minutes = now.getMinutes();
+  const nextMinutes = Math.ceil(minutes / 5) * 5;
+  const next = new Date(now);
+  next.setMinutes(nextMinutes);
+  next.setSeconds(1);
+  next.setMilliseconds(0);
+  return next.getTime() - now.getTime();
+};
 
-const currencyCodes = ["EUR", "USD", "GBP", "CAD", "AUD", "NZD", "CHF"];
+const scheduleNextUpdate = () => {
+  const delay = calculateNextUpdate();
+  setTimeout(async () => {
+    await updatePrices();
+    scheduleNextUpdate();
+  }, delay);
+};
 
-const refreshInterval: number = 60000;
-const currencyCode = ref<string>("EUR");
 const btcPrice = ref<number>(0);
 const latestUpdate = ref<Date>(new Date());
 
 const formatPrice = (price: number) => {
-  return new Intl.NumberFormat(locale.value, {
+  return new Intl.NumberFormat(settings.locale, {
     style: "currency",
-    currency: currencyCode.value,
+    currency: settings.currencyCode,
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(price);
 };
 
 const numberFormat = (price: number) => {
-  return new Intl.NumberFormat(locale.value, {
+  return new Intl.NumberFormat(settings.locale, {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(price);
 };
 
-watch(currencyCode, () => {
-  updatePrices();
-});
+watch(
+  () => settings.currencyCode,
+  async () => {
+    await updatePrices();
+  }
+);
+
+watch(
+  () => settings.colors,
+  () => {
+    chartOptions.chart.foreColor = settings.colors.neutral;
+    chartOptions.grid.borderColor = settings.colors.neutral;
+    chartOptions.xaxis.labels.color = settings.colors.neutral;
+    chartOptions.xaxis.axisBorder.color = settings.colors.neutral;
+    chartOptions.xaxis.axisTicks.color = settings.colors.neutral;
+    chartOptions.colors = [`${settings.colors.neutral}55`];
+  },
+  { deep: true }
+);
 
 const chartOptions = {
   chart: {
-    foreColor: colorNeutral,
+    foreColor: settings.colors.neutral,
     background: "transparent",
     id: "btc-price",
     toolbar: {
@@ -45,11 +76,10 @@ const chartOptions = {
     },
   },
   stroke: {
-    // width: 4,
     curve: "smooth",
   },
   grid: {
-    borderColor: colorNeutral,
+    borderColor: settings.colors.neutral,
   },
   tooltip: {
     theme: "dark",
@@ -60,23 +90,24 @@ const chartOptions = {
   xaxis: {
     type: "datetime",
     labels: {
-      color: colorNeutral,
+      color: settings.colors.neutral,
       datetimeUTC: false,
     },
     axisBorder: {
-      color: colorNeutral,
+      color: settings.colors.neutral,
     },
     axisTicks: {
-      color: colorNeutral,
+      color: settings.colors.neutral,
     },
   },
-  colors: [`${colorNeutral}55`],
+  colors: [`${settings.colors.neutral}55`],
   yaxis: {
     labels: {
       formatter: formatPrice,
     },
   },
 };
+
 const series = ref<any[]>([
   {
     name: "BTC Price",
@@ -85,50 +116,83 @@ const series = ref<any[]>([
     showForNullSeries: true,
   },
 ]);
-const headlineStyle = ref({ color: colorNeutral });
+
+const headlineStyle = ref({ color: settings.colors.neutral });
+
+const playAlarmSound = async () => {
+  try {
+    // Stop current audio if it exists
+    if (currentAudio.value) {
+      currentAudio.value.pause();
+      currentAudio.value.currentTime = 0;
+    }
+
+    const audio = new Audio(
+      `/sounds/${
+        settings.alarmSounds[
+          settings.alarmSound as keyof typeof settings.alarmSounds
+        ]
+      }`
+    );
+    currentAudio.value = audio;
+    audio.volume = 0.3;
+    await audio.play().catch((error) => {
+      console.log("Audio playback was prevented by the browser:", error);
+    });
+  } catch (error) {
+    console.log("Error playing sound:", error);
+  }
+};
 
 const updatePrices = async () => {
-  const btcPrices = await fetchBtcPrice(currencyCode.value);
+  const btcPrices = await fetchBtcPrice(settings.currencyCode);
   latestUpdate.value = btcPrices[btcPrices.length - 1][0];
   const newBtcPrice = btcPrices[btcPrices.length - 1][1];
-  headlineStyle.value.color = colorNeutral;
+  headlineStyle.value.color = settings.colors.neutral;
+
+  // Check if price crosses above the alarm threshold
+  if (
+    settings.alarmPrice &&
+    newBtcPrice >= settings.alarmPrice &&
+    btcPrice.value < settings.alarmPrice
+  ) {
+    playAlarmSound();
+  }
+
   if (btcPrice.value) {
     headlineStyle.value.color =
       newBtcPrice > btcPrice.value
-        ? colorGood
+        ? settings.colors.good
         : newBtcPrice < btcPrice.value
-        ? colorBad
-        : colorNeutral;
+        ? settings.colors.bad
+        : settings.colors.neutral;
     setTimeout(() => {
-      headlineStyle.value.color = colorNeutral;
+      headlineStyle.value.color = settings.colors.neutral;
     }, 2000);
   }
   btcPrice.value = newBtcPrice;
   series.value[0].data = btcPrices;
 };
-let flashInterval: number | undefined;
 
 onMounted(async () => {
-  flashInterval = setInterval(async () => {
-    await updatePrices();
-  }, refreshInterval);
   await updatePrices();
-});
-
-onUnmounted(() => {
-  flashInterval && clearInterval(flashInterval);
+  scheduleNextUpdate();
 });
 </script>
 
 <template>
+  <Settings :show="showSettings" @close-settings="showSettings = false" />
+  <img
+    src="./assets/gear.svg"
+    class="settings-icon"
+    alt="Settings"
+    width="20"
+    @click="showSettings = !showSettings"
+  />
   <main class="container">
-    <img src="./assets/background.svg" class="background" alt="" />
     <template v-if="btcPrice">
       <h1 :style="headlineStyle">
-        <p>Current</p>
-        <p>BTC</p>
-        <p>Price</p>
-        <p>{{ numberFormat(btcPrice) }}</p>
+        Current BTC Price: {{ numberFormat(btcPrice) }}
       </h1>
       <small>Last updated: {{ latestUpdate.toLocaleTimeString() }}</small>
     </template>
@@ -140,15 +204,10 @@ onUnmounted(() => {
       :options="chartOptions"
       :series="series"
       :width="700"
-      :height="210"
+      :height="200"
     ></apexchart>
-
-    <select v-model="currencyCode">
-      <option v-for="code in currencyCodes" :value="code">
-        {{ code }}
-      </option>
-    </select>
   </main>
+  <img src="./assets/background.svg" class="background" alt="" />
 </template>
 
 <style scoped>
@@ -161,6 +220,7 @@ onUnmounted(() => {
   text-align: center;
   position: relative;
   overflow: hidden;
+  z-index: 1;
 }
 
 .background {
@@ -172,16 +232,21 @@ onUnmounted(() => {
   z-index: -1;
   opacity: 0.5;
 }
-
-p {
-  margin: 0;
+.settings-icon {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  cursor: pointer;
+  z-index: 900;
+  background: none;
+  border: none;
+  color: v-bind("settings.colors.neutral");
+  font-size: 24px;
 }
-
+.settings-icon:hover {
+  fill: v-bind("settings.colors.neutral");
+}
 h1 {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
   font-family: "led";
   font-size: 50px;
   padding: 0;
@@ -199,25 +264,6 @@ small {
   opacity: 0.7;
 }
 
-select {
-  font-family: "led";
-  font-size: 20px;
-  padding: 10px;
-  border: none;
-  border-radius: 5px;
-  background: #000;
-  color: #fff;
-  margin-top: 20px;
-  position: fixed;
-  top: 55px;
-  right: 35px;
-}
-
-/* make the active border orange */
-select:focus {
-  outline: none;
-}
-
 @keyframes pulsate {
   0% {
     opacity: 1;
@@ -228,38 +274,5 @@ select:focus {
   100% {
     opacity: 1;
   }
-}
-</style>
-<style>
-@font-face {
-  font-family: "led";
-  src: url("/fonts/led.woff2") format("woff2");
-}
-body,
-html {
-  margin: 0;
-  padding: 0;
-}
-body {
-  height: 100vh;
-  width: 100vw;
-  overflow: hidden;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  background: linear-gradient(to bottom right, rgb(130, 75, 8), rgb(61, 35, 4));
-  /* Prevent text selection */
-  user-select: none;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-}
-:root {
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  -webkit-text-size-adjust: 100%;
 }
 </style>

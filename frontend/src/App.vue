@@ -46,27 +46,7 @@ const numberFormat = (price: number) => {
   }).format(price);
 };
 
-watch(
-  () => settings.currencyCode,
-  async () => {
-    await updatePrices();
-  }
-);
-
-watch(
-  () => settings.colors,
-  () => {
-    chartOptions.chart.foreColor = settings.colors.neutral;
-    chartOptions.grid.borderColor = settings.colors.neutral;
-    chartOptions.xaxis.labels.color = settings.colors.neutral;
-    chartOptions.xaxis.axisBorder.color = settings.colors.neutral;
-    chartOptions.xaxis.axisTicks.color = settings.colors.neutral;
-    chartOptions.colors = [`${settings.colors.neutral}55`];
-  },
-  { deep: true }
-);
-
-const chartOptions = {
+const chartOptions = ref({
   chart: {
     foreColor: settings.colors.neutral,
     background: "transparent",
@@ -80,6 +60,20 @@ const chartOptions = {
   },
   grid: {
     borderColor: settings.colors.neutral,
+  },
+  annotations: {
+    yaxis: [
+      {
+        y: settings.alarmPriceAbove,
+        borderColor: settings.colors.good,
+        strokeDashArray: 0,
+      },
+      {
+        y: settings.alarmPriceBelow,
+        borderColor: settings.colors.bad,
+        strokeDashArray: 0,
+      },
+    ],
   },
   tooltip: {
     theme: "dark",
@@ -106,7 +100,7 @@ const chartOptions = {
       formatter: formatPrice,
     },
   },
-};
+});
 
 const series = ref<any[]>([
   {
@@ -119,9 +113,8 @@ const series = ref<any[]>([
 
 const headlineStyle = ref({ color: settings.colors.neutral });
 
-const playAlarmSound = async () => {
+const playAlarmSound = async (alarmSound: string) => {
   try {
-    // Stop current audio if it exists
     if (currentAudio.value) {
       currentAudio.value.pause();
       currentAudio.value.currentTime = 0;
@@ -129,9 +122,7 @@ const playAlarmSound = async () => {
 
     const audio = new Audio(
       `/sounds/${
-        settings.alarmSounds[
-          settings.alarmSound as keyof typeof settings.alarmSounds
-        ]
+        settings.alarmSounds[alarmSound as keyof typeof settings.alarmSounds]
       }`
     );
     currentAudio.value = audio;
@@ -152,11 +143,19 @@ const updatePrices = async () => {
 
   // Check if price crosses above the alarm threshold
   if (
-    settings.alarmPrice &&
-    newBtcPrice >= settings.alarmPrice &&
-    btcPrice.value < settings.alarmPrice
+    settings.alarmPriceAbove &&
+    newBtcPrice >= settings.alarmPriceAbove &&
+    btcPrice.value < settings.alarmPriceAbove
   ) {
-    playAlarmSound();
+    playAlarmSound(settings.alarmSoundAbove);
+  }
+
+  if (
+    settings.alarmPriceBelow &&
+    newBtcPrice <= settings.alarmPriceBelow &&
+    btcPrice.value > settings.alarmPriceBelow
+  ) {
+    playAlarmSound(settings.alarmSoundBelow);
   }
 
   if (btcPrice.value) {
@@ -178,6 +177,60 @@ onMounted(async () => {
   await updatePrices();
   scheduleNextUpdate();
 });
+
+// Update watcher to handle all settings changes
+watch(
+  () => settings,
+  (newSettings) => {
+    chartOptions.value = {
+      ...chartOptions.value,
+      chart: {
+        ...chartOptions.value.chart,
+        foreColor: newSettings.colors.neutral,
+      },
+      grid: {
+        ...chartOptions.value.grid,
+        borderColor: newSettings.colors.neutral,
+      },
+      xaxis: {
+        ...chartOptions.value.xaxis,
+        labels: {
+          ...chartOptions.value.xaxis.labels,
+          color: newSettings.colors.neutral,
+        },
+        axisBorder: {
+          color: newSettings.colors.neutral,
+        },
+        axisTicks: {
+          color: newSettings.colors.neutral,
+        },
+      },
+      colors: [`${newSettings.colors.neutral}55`],
+      annotations: {
+        yaxis: [
+          {
+            y: newSettings.alarmPriceAbove,
+            borderColor: newSettings.colors.good,
+            strokeDashArray: 0,
+          },
+          {
+            y: newSettings.alarmPriceBelow,
+            borderColor: newSettings.colors.bad,
+            strokeDashArray: 0,
+          },
+        ],
+      },
+    };
+  },
+  { deep: true }
+);
+
+watch(
+  () => settings.currencyCode,
+  async () => {
+    await updatePrices();
+  }
+);
 </script>
 
 <template>

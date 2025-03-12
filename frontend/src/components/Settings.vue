@@ -15,13 +15,49 @@
     <div class="row">
       <label for="currency">Alarm when price is above</label>
       <p>
-        <input type="number" v-model.number="settings.alarmPrice" step="100" />
-        {{ settings.currencyCode }}
+        <input
+          type="number"
+          v-model.number="settings.alarmPriceAbove"
+          :step="500"
+          @change="
+            if (settings.alarmPriceAbove < settings.alarmPriceBelow + 500) {
+              settings.alarmPriceAbove = settings.alarmPriceBelow + 500;
+            }
+          "
+        />
       </p>
+      <label for="alarmSound">Alarm Sound</label>
+      <select
+        v-model="settings.alarmSoundAbove"
+        @change="(e) => playAlarmSound((e.target as HTMLSelectElement).value)"
+      >
+        <option
+          v-for="sound in Object.keys(settings.alarmSounds)"
+          :value="sound"
+        >
+          {{ sound }}
+        </option>
+      </select>
     </div>
     <div class="row">
+      <label for="currency">Alarm when price is below</label>
+      <p>
+        <input
+          type="number"
+          v-model.number="settings.alarmPriceBelow"
+          :step="500"
+          @change="
+            if (settings.alarmPriceAbove < settings.alarmPriceBelow + 500) {
+              settings.alarmPriceBelow = settings.alarmPriceAbove - 500;
+            }
+          "
+        />
+      </p>
       <label for="alarmSound">Alarm Sound</label>
-      <select v-model="settings.alarmSound" @change="playAlarmSound">
+      <select
+        v-model="settings.alarmSoundBelow"
+        @change="(e) => playAlarmSound((e.target as HTMLSelectElement).value)"
+      >
         <option
           v-for="sound in Object.keys(settings.alarmSounds)"
           :value="sound"
@@ -50,7 +86,7 @@ const props = defineProps({
 const emit = defineEmits(["close-settings"]);
 const settings = useSettingsStore();
 
-const playAlarmSound = async () => {
+const playAlarmSound = async (alarmSound: string) => {
   try {
     // Stop current audio if it exists
     if (currentAudio.value) {
@@ -60,9 +96,7 @@ const playAlarmSound = async () => {
 
     const audio = new Audio(
       `/sounds/${
-        settings.alarmSounds[
-          settings.alarmSound as keyof typeof settings.alarmSounds
-        ]
+        settings.alarmSounds[alarmSound as keyof typeof settings.alarmSounds]
       }`
     );
     currentAudio.value = audio;
@@ -134,6 +168,7 @@ input {
   background: #000;
   color: #fff;
   text-align: right;
+  width: 8rem;
 }
 select,
 input[type="color"] {

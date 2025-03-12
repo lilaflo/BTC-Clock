@@ -6,17 +6,19 @@ export const useSettingsStore = defineStore("settings", {
     currencyCodes: ["EUR", "USD", "GBP", "CAD", "AUD", "NZD", "CHF"] as const,
     locale: "en-US",
     colors: {
-      good: "#2ffb0a",
+      good: "#2fab0a",
       bad: "#dd0a0a",
       neutral: "#ffa500",
     },
-    alarmPrice: 75000,
+    alarmPriceAbove: 75000,
+    alarmPriceBelow: 70000,
     alarmSounds: {
       Alarm: "alarm.mp3",
       Beep: "beep.mp3",
       Buzzer: "buzzer.mp3",
     },
-    alarmSound: "Alarm",
+    alarmSoundAbove: "Alarm",
+    alarmSoundBelow: "Buzzer",
   }),
 
   actions: {

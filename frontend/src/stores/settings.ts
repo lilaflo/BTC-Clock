@@ -10,8 +10,8 @@ export const useSettingsStore = defineStore("settings", {
       bad: "#dd0a0a",
       neutral: "#ffa500",
     },
-    alarmPriceAbove: 75000,
-    alarmPriceBelow: 70000,
+    alarmPriceAbove: 999999999999,
+    alarmPriceBelow: 0,
     alarmSounds: {
       Alarm: "alarm.mp3",
       Beep: "beep.mp3",

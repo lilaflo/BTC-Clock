@@ -176,6 +176,11 @@ const updatePrices = async () => {
 onMounted(async () => {
   await updatePrices();
   scheduleNextUpdate();
+  // Set upper alarm to 500 above current price in steps of 500
+  settings.alarmPriceAbove = btcPrice.value + 500;
+  settings.alarmPriceAbove = Math.ceil(settings.alarmPriceAbove / 500) * 500;
+  settings.alarmPriceBelow = btcPrice.value - 500;
+  settings.alarmPriceBelow = Math.floor(settings.alarmPriceBelow / 500) * 500;
 });
 
 // Update watcher to handle all settings changes

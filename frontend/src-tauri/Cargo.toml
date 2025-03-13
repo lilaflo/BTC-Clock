@@ -1,6 +1,6 @@
 [package]
 name = "btcclock"
-version = "0.1.0"
+version = "1.3.0"
 description = "BTC Clock"
 authors = ["lilaflo"]
 edition = "2021"

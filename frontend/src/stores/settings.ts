@@ -19,6 +19,8 @@ export const useSettingsStore = defineStore("settings", {
     },
     alarmSoundAbove: "Alarm",
     alarmSoundBelow: "Buzzer",
+    enable: { alarmSoundAbove: true, alarmSoundBelow: true },
+    updateInterval: 5000,
   }),
 
   actions: {

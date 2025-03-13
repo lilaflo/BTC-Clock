@@ -7,11 +7,14 @@ import Settings from "./components/Settings.vue";
 const settings = useSettingsStore();
 const showSettings = ref(false);
 const currentAudio = ref<HTMLAudioElement | null>(null);
+const btcPrice = ref<number>(0);
+const latestUpdate = ref<Date>(new Date());
 
 const calculateNextUpdate = () => {
   const now = new Date();
   const minutes = now.getMinutes();
-  const nextMinutes = Math.ceil(minutes / 5) * 5;
+  const nextMinutes =
+    Math.ceil(minutes / settings.updateInterval) * settings.updateInterval;
   const next = new Date(now);
   next.setMinutes(nextMinutes);
   next.setSeconds(1);
@@ -26,9 +29,6 @@ const scheduleNextUpdate = () => {
     scheduleNextUpdate();
   }, delay);
 };
-
-const btcPrice = ref<number>(0);
-const latestUpdate = ref<Date>(new Date());
 
 const formatPrice = (price: number) => {
   return new Intl.NumberFormat(settings.locale, {
@@ -64,12 +64,12 @@ const chartOptions = ref({
   annotations: {
     yaxis: [
       {
-        y: settings.alarmPriceAbove,
+        y: settings.enable.alarmSoundAbove ? settings.alarmPriceAbove : null,
         borderColor: settings.colors.good,
         strokeDashArray: 0,
       },
       {
-        y: settings.alarmPriceBelow,
+        y: settings.enable.alarmSoundBelow ? settings.alarmPriceBelow : null,
         borderColor: settings.colors.bad,
         strokeDashArray: 0,
       },
@@ -145,7 +145,8 @@ const updatePrices = async () => {
   if (
     settings.alarmPriceAbove &&
     newBtcPrice >= settings.alarmPriceAbove &&
-    btcPrice.value < settings.alarmPriceAbove
+    btcPrice.value < settings.alarmPriceAbove &&
+    settings.enable.alarmSoundAbove
   ) {
     playAlarmSound(settings.alarmSoundAbove);
   }
@@ -153,7 +154,8 @@ const updatePrices = async () => {
   if (
     settings.alarmPriceBelow &&
     newBtcPrice <= settings.alarmPriceBelow &&
-    btcPrice.value > settings.alarmPriceBelow
+    btcPrice.value > settings.alarmPriceBelow &&
+    settings.enable.alarmSoundBelow
   ) {
     playAlarmSound(settings.alarmSoundBelow);
   }
@@ -177,10 +179,14 @@ onMounted(async () => {
   await updatePrices();
   scheduleNextUpdate();
   // Set upper alarm to 500 above current price in steps of 500
-  settings.alarmPriceAbove = btcPrice.value + 500;
-  settings.alarmPriceAbove = Math.ceil(settings.alarmPriceAbove / 500) * 500;
-  settings.alarmPriceBelow = btcPrice.value - 500;
-  settings.alarmPriceBelow = Math.floor(settings.alarmPriceBelow / 500) * 500;
+  if (settings.enable.alarmSoundAbove) {
+    settings.alarmPriceAbove = btcPrice.value + 500;
+    settings.alarmPriceAbove = Math.ceil(settings.alarmPriceAbove / 500) * 500;
+  }
+  if (settings.enable.alarmSoundBelow) {
+    settings.alarmPriceBelow = btcPrice.value - 500;
+    settings.alarmPriceBelow = Math.floor(settings.alarmPriceBelow / 500) * 500;
+  }
 });
 
 // Update watcher to handle all settings changes
@@ -214,12 +220,16 @@ watch(
       annotations: {
         yaxis: [
           {
-            y: newSettings.alarmPriceAbove,
+            y: newSettings.enable.alarmSoundAbove
+              ? newSettings.alarmPriceAbove
+              : null,
             borderColor: newSettings.colors.good,
             strokeDashArray: 0,
           },
           {
-            y: newSettings.alarmPriceBelow,
+            y: newSettings.enable.alarmSoundBelow
+              ? newSettings.alarmPriceBelow
+              : null,
             borderColor: newSettings.colors.bad,
             strokeDashArray: 0,
           },

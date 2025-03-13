@@ -13,9 +13,15 @@
       </select>
     </div>
     <div class="row">
-      <label for="currency">Alarm when price is above</label>
+      <input type="checkbox" v-model="settings.enable.alarmSoundAbove" />
+      <label
+        for="currency"
+        :class="{ disabled: !settings.enable.alarmSoundAbove }"
+        >Alarm when price is above</label
+      >
       <p>
         <input
+          :class="{ disabled: !settings.enable.alarmSoundAbove }"
           type="number"
           v-model.number="settings.alarmPriceAbove"
           :step="500"
@@ -26,8 +32,13 @@
           "
         />
       </p>
-      <label for="alarmSound">Alarm Sound</label>
+      <label
+        :class="{ disabled: !settings.enable.alarmSoundAbove }"
+        for="alarmSound"
+        >Alarm Sound</label
+      >
       <select
+        :class="{ disabled: !settings.enable.alarmSoundAbove }"
         v-model="settings.alarmSoundAbove"
         @change="(e) => playAlarmSound((e.target as HTMLSelectElement).value)"
       >
@@ -40,9 +51,15 @@
       </select>
     </div>
     <div class="row">
-      <label for="currency">Alarm when price is below</label>
+      <input type="checkbox" v-model="settings.enable.alarmSoundBelow" />
+      <label
+        for="currency"
+        :class="{ disabled: !settings.enable.alarmSoundBelow }"
+        >Alarm when price is below</label
+      >
       <p>
         <input
+          :class="{ disabled: !settings.enable.alarmSoundBelow }"
           type="number"
           v-model.number="settings.alarmPriceBelow"
           :step="500"
@@ -53,8 +70,13 @@
           "
         />
       </p>
-      <label for="alarmSound">Alarm Sound</label>
+      <label
+        :class="{ disabled: !settings.enable.alarmSoundBelow }"
+        for="alarmSound"
+        >Alarm Sound</label
+      >
       <select
+        :class="{ disabled: !settings.enable.alarmSoundBelow }"
         v-model="settings.alarmSoundBelow"
         @change="(e) => playAlarmSound((e.target as HTMLSelectElement).value)"
       >
@@ -119,6 +141,17 @@ footer {
   text-align: center;
   font-size: 12px;
   opacity: 0.5;
+}
+input[type="checkbox"] {
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  border: 1px solid #ffa500;
+}
+.disabled {
+  opacity: 0.5;
+  /* Prevent pointer events */
+  pointer-events: none;
 }
 .row {
   display: flex;

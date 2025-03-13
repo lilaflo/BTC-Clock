@@ -17,3 +17,4 @@ export async function get_current_btc_price(
     .reverse()
     .map((item: CurrencyData) => [new Date(item.timestamp), item.price]);
 }
+

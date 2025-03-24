@@ -5,6 +5,7 @@ import { get_current_btc_price as fetchBtcPrice } from "./BtcPriceFetcher";
 import Settings from "./components/Settings.vue";
 
 const settings = useSettingsStore();
+
 const showSettings = ref(false);
 const currentAudio = ref<HTMLAudioElement | null>(null);
 const btcPrice = ref<number>(0);
@@ -176,6 +177,7 @@ const updatePrices = async () => {
 };
 
 onMounted(async () => {
+  await settings.$tauri.start();
   await updatePrices();
   scheduleNextUpdate();
   // Set upper alarm to 500 above current price in steps of 500

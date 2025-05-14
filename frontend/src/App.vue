@@ -31,77 +31,12 @@ const scheduleNextUpdate = () => {
   }, delay);
 };
 
-const formatPrice = (price: number) => {
-  return new Intl.NumberFormat(settings.locale, {
-    style: "currency",
-    currency: settings.currencyCode,
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(price);
-};
-
 const numberFormat = (price: number) => {
   return new Intl.NumberFormat(settings.locale, {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(price);
 };
-
-const chartOptions = ref({
-  chart: {
-    foreColor: settings.colors.neutral,
-    background: "transparent",
-    id: "btc-price",
-    toolbar: {
-      show: false,
-    },
-  },
-  stroke: {
-    curve: "smooth",
-  },
-  grid: {
-    borderColor: settings.colors.neutral,
-  },
-  annotations: {
-    yaxis: [
-      {
-        y: settings.enable.alarmSoundAbove ? settings.alarmPriceAbove : null,
-        borderColor: settings.colors.good,
-        strokeDashArray: 0,
-      },
-      {
-        y: settings.enable.alarmSoundBelow ? settings.alarmPriceBelow : null,
-        borderColor: settings.colors.bad,
-        strokeDashArray: 0,
-      },
-    ],
-  },
-  tooltip: {
-    theme: "dark",
-    x: {
-      format: "dd MMM yyyy HH:mm",
-    },
-  },
-  xaxis: {
-    type: "datetime",
-    labels: {
-      color: settings.colors.neutral,
-      datetimeUTC: false,
-    },
-    axisBorder: {
-      color: settings.colors.neutral,
-    },
-    axisTicks: {
-      color: settings.colors.neutral,
-    },
-  },
-  colors: [`${settings.colors.neutral}55`],
-  yaxis: {
-    labels: {
-      formatter: formatPrice,
-    },
-  },
-});
 
 const series = ref<any[]>([
   {
@@ -191,74 +126,37 @@ onMounted(async () => {
   }
 });
 
-// Update watcher to handle all settings changes
-watch(
-  () => settings,
-  (newSettings) => {
-    chartOptions.value = {
-      ...chartOptions.value,
-      chart: {
-        ...chartOptions.value.chart,
-        foreColor: newSettings.colors.neutral,
-      },
-      grid: {
-        ...chartOptions.value.grid,
-        borderColor: newSettings.colors.neutral,
-      },
-      xaxis: {
-        ...chartOptions.value.xaxis,
-        labels: {
-          ...chartOptions.value.xaxis.labels,
-          color: newSettings.colors.neutral,
-        },
-        axisBorder: {
-          color: newSettings.colors.neutral,
-        },
-        axisTicks: {
-          color: newSettings.colors.neutral,
-        },
-      },
-      colors: [`${newSettings.colors.neutral}55`],
-      annotations: {
-        yaxis: [
-          {
-            y: newSettings.enable.alarmSoundAbove
-              ? newSettings.alarmPriceAbove
-              : null,
-            borderColor: newSettings.colors.good,
-            strokeDashArray: 0,
-          },
-          {
-            y: newSettings.enable.alarmSoundBelow
-              ? newSettings.alarmPriceBelow
-              : null,
-            borderColor: newSettings.colors.bad,
-            strokeDashArray: 0,
-          },
-        ],
-      },
-    };
-  },
-  { deep: true }
-);
-
+// Watch for changes of the currency code. If the currency code is changed, update the prices
 watch(
   () => settings.currencyCode,
   async () => {
     await updatePrices();
   }
 );
+
+// Watch for changes of the alarm sound. If the alarm sound is changed, play the new alarm sound
+watch(
+  () => settings.alarmSoundAbove,
+  () => {
+    playAlarmSound(settings.alarmSoundAbove);
+  }
+);
 </script>
 
 <template>
   <Settings :show="showSettings" @close-settings="showSettings = false" />
-  <img
-    src="./assets/gear.svg"
+  <svg
     class="settings-icon"
-    alt="Settings"
     width="20"
+    height="20"
+    viewBox="0 0 45.973 45.973"
     @click="showSettings = !showSettings"
-  />
+  >
+    <path
+      fill="currentColor"
+      d="M43.454 18.443h-2.437a18.114 18.114 0 0 0-2.082-4.933l1.752-1.756a2.493 2.493 0 0 0 .733-1.774c0-.669-.262-1.301-.733-1.773l-2.92-2.917c-.947-.948-2.602-.947-3.545-.001l-1.826 1.815a18.14 18.14 0 0 0-4.867-1.976V2.52c0-1.383-1.105-2.52-2.488-2.52h-4.128c-1.383 0-2.471 1.137-2.471 2.52v2.607a18.19 18.19 0 0 0-4.878 1.977l-1.825-1.815c-.946-.948-2.602-.947-3.551-.001L5.27 8.205a2.52 2.52 0 0 0-.735 1.773c0 .669.259 1.299.733 1.772l1.752 1.76a18.111 18.111 0 0 0-2.081 4.933H2.501A2.492 2.492 0 0 0 0 20.935v4.125c0 1.384 1.117 2.471 2.501 2.471h2.438a18.201 18.201 0 0 0 2.079 4.943l-1.752 1.763c-.474.473-.734 1.106-.734 1.776s.261 1.303.734 1.776l2.92 2.919c.474.473 1.103.733 1.772.733s1.299-.261 1.773-.733l1.833-1.816a18.257 18.257 0 0 0 4.878 1.978v2.604c0 1.383 1.088 2.498 2.471 2.498h4.128a2.485 2.485 0 0 0 2.488-2.498v-2.605a18.15 18.15 0 0 0 4.869-1.977l1.817 1.812a2.489 2.489 0 0 0 1.775.735c.67 0 1.301-.261 1.774-.733l2.92-2.917a2.498 2.498 0 0 0 .734-1.772c0-.67-.262-1.299-.734-1.773l-1.75-1.77a18.275 18.275 0 0 0 2.08-4.943h2.438c1.383 0 2.52-1.087 2.52-2.471v-4.125c.001-1.38-1.135-2.492-2.518-2.492zM22.976 30.85c-4.378 0-7.928-3.517-7.928-7.852 0-4.338 3.55-7.85 7.928-7.85 4.379 0 7.931 3.512 7.931 7.85-.001 4.336-3.552 7.852-7.931 7.852z"
+    />
+  </svg>
   <main class="container">
     <template v-if="btcPrice">
       <h1 :style="headlineStyle">
@@ -271,7 +169,7 @@ watch(
     </template>
 
     <apexchart
-      :options="chartOptions"
+      :options="settings.chartOptions"
       :series="series"
       :width="700"
       :height="200"
@@ -303,6 +201,7 @@ watch(
   opacity: 0.5;
 }
 .settings-icon {
+  opacity: 0.4;
   position: fixed;
   top: 10px;
   right: 10px;
@@ -312,9 +211,10 @@ watch(
   border: none;
   color: v-bind("settings.colors.neutral");
   font-size: 24px;
+  transition: opacity 0.3s ease;
 }
 .settings-icon:hover {
-  fill: v-bind("settings.colors.neutral");
+  opacity: 1;
 }
 h1 {
   font-family: "led";

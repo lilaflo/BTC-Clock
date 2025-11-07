@@ -49,10 +49,10 @@ This is a **pnpm workspace monorepo** with two packages:
 pnpm install
 ```
 
-### Start Full Development Environment (Recommended)
+### Start Full Development Environment
 
+**Option 1: With Docker (Recommended)**
 ```bash
-# Start everything: Docker Compose (Redis + Backend) + Frontend
 pnpm dev
 ```
 
@@ -61,7 +61,18 @@ This single command will:
 - 🎨 Start Frontend dev server (Vite)
 - 📊 Display color-coded logs from both services
 
-**Note**: Requires Docker & Docker Compose installed.
+**Requirements**: Docker & Docker Compose must be running.
+
+**Option 2: Without Docker (Local Redis)**
+```bash
+pnpm dev:local
+```
+
+This command starts:
+- 🔧 Backend dev server (tsx with hot reload)
+- 🎨 Frontend dev server (Vite)
+
+**Requirements**: Local Redis server must be running and `REDIS_URL` environment variable set (e.g., `redis://localhost:6379`).
 
 ### Backend Development (Individual)
 
@@ -112,8 +123,9 @@ cd frontend && pnpm tauri build
 
 From the root directory:
 
-- `pnpm dev` - Start full dev environment (Docker Compose + Frontend)
-- `pnpm dev:backend` - Start backend only
+- `pnpm dev` - Start full dev environment (Docker Compose + Frontend) - **requires Docker**
+- `pnpm dev:local` - Start full dev environment (Local backend + Frontend) - **requires local Redis**
+- `pnpm dev:backend` - Start backend only (requires Redis)
 - `pnpm dev:frontend` - Start frontend only
 - `pnpm build:backend` - Build backend for production
 - `pnpm build:frontend` - Build frontend for production

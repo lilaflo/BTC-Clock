@@ -2,6 +2,8 @@
 
 Node.js + Fastify backend service for the BTC Clock application. Fetches and stores Bitcoin prices from blockchain.info.
 
+> **Note**: This README covers **local development only**. For production deployment to Fly.io, see the main [project README](../README.md#deployment).
+
 ## Features
 
 - Fastify web server with CORS support
@@ -10,17 +12,18 @@ Node.js + Fastify backend service for the BTC Clock application. Fetches and sto
 - TypeScript with hot reloading (tsx)
 - Unit tests with Vitest
 
-## Prerequisites
+## Local Development Prerequisites
 
 Choose one of the following:
 
-### Option 1: Docker (Recommended for Development)
+### Option 1: Docker Compose (Recommended)
 - Docker & Docker Compose
+- Automatically starts Redis + Backend together
 
-### Option 2: Local Development
+### Option 2: Local Redis
 - Node.js 22+
 - pnpm 9.0+
-- Redis server
+- Redis server (installed locally)
 
 ## Quick Start
 
@@ -247,22 +250,37 @@ ls dist/
 NODE_ENV=production pnpm start
 ```
 
-## Deployment
+## Deployment (Production)
 
-The backend deploys to Fly.io using the production `Dockerfile`.
+The backend deploys to Fly.io using the **production `Dockerfile`** (not docker-compose).
 
+**Important**:
+- ✅ Production uses `Dockerfile` (Node.js Alpine, compiled JS from `dist/`)
+- ❌ Does NOT use `docker-compose.yml` (local development only)
+- ❌ Does NOT use `Dockerfile.dev` (local development only)
+
+**Deploy to Fly.io:**
 ```bash
-# Deploy to Fly.io
+# Build TypeScript first
+pnpm build
+
+# Deploy to production
 fly deploy
 
-# View logs
+# Monitor deployment
 fly logs
+fly status
 
-# SSH into machine
+# SSH into production instance
 fly ssh console
 ```
 
-See main project README for full deployment instructions.
+**Architecture on Fly.io:**
+- Two process groups: `web` (Fastify) and `cron` (supercronic)
+- Auto-scaling: Scales to zero when idle
+- Uses Upstash Redis (via `REDIS_URL` environment variable)
+
+See main [project README](../README.md#deployment) for full deployment instructions.
 
 ## Troubleshooting
 

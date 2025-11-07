@@ -11,15 +11,18 @@ BTC Clock is a desktop application for tracking Bitcoin prices across multiple c
 
 The backend fetches BTC prices from blockchain.info every 5 minutes via cron job and serves historical price data via HTTP API. The frontend displays real-time prices with charts and configurable alarms.
 
-**Monorepo Structure**: This is a pnpm workspace monorepo with `backend` and `frontend` packages.
+**Monorepo Structure**: This is a pnpm workspace monorepo with two scoped packages:
+- `@btcclock/backend` - Node.js/Fastify backend
+- `@btcclock/frontend` - Vue 3/Tauri frontend
 
 ## Development Commands
 
 ### Root (Monorepo)
 ```bash
 pnpm install             # Install all workspace dependencies
-pnpm dev:backend        # Start backend dev server
-pnpm dev:frontend       # Start frontend dev server
+pnpm dev                # Start full dev environment (Docker Compose + Frontend)
+pnpm dev:backend        # Start backend dev server only (requires Redis)
+pnpm dev:frontend       # Start frontend dev server only
 pnpm build:backend      # Build backend
 pnpm build:frontend     # Build frontend
 pnpm test               # Run tests in all packages
@@ -42,12 +45,17 @@ pnpm test               # Run tests with vitest
 ```bash
 cd frontend
 pnpm install            # Install dependencies
-pnpm run dev            # Start Vite dev server (port 1420)
-pnpm run build          # Build production bundle
+pnpm run dev            # Start Vite dev server (port 1420) - uses .env.development
+pnpm run build          # Build production bundle - uses .env.production
 pnpm tauri dev          # Run Tauri app in development
 pnpm tauri build        # Build production Tauri app
 vue-tsc --noEmit        # Type check without emitting
 ```
+
+**Environment Variables**: Frontend uses Vite's built-in `.env` file support:
+- `.env.development`: Development settings (connects to `http://localhost:3000`)
+- `.env.production`: Production settings (connects to `https://btc-clock.fly.dev`)
+- `.env.example`: Template for developers
 
 ### Git Workflow
 - Never commit directly to `main` branch
@@ -96,7 +104,10 @@ vue-tsc --noEmit        # Type check without emitting
   - Enables precise alarm scheduling without setInterval drift
 
 **Price Fetching:**
-- Fetches from `https://btc-clock.fly.dev/?symbol={CURRENCY}`
+- Backend URL configured via `VITE_BACKEND_URL` environment variable
+  - Development (`.env.development`): `http://localhost:3000`
+  - Production (`.env.production`): `https://btc-clock.fly.dev`
+- Vite automatically loads the appropriate `.env` file based on mode
 - Updates synchronized to minute boundaries based on `updateInterval` setting
 - Re-fetches on window focus regain
 
@@ -129,11 +140,23 @@ Backend maintains sorted sets with timestamp-based scores, automatically trimmin
 
 ## Deployment
 
-Backend deploys to Fly.io with:
+### Local Development
+- **docker-compose.yml**: Local dev environment (Redis + Backend + Cron) - LOCAL ONLY
+- **Dockerfile.dev**: Development image with hot reload via tsx and supercronic - LOCAL ONLY
+- **crontab.dev**: Development cron schedule (runs every 5 minutes)
+- Run with `pnpm dev` from root directory
+- Cron job runs immediately on startup, then every 5 minutes
+
+### Production (Fly.io)
+- **Dockerfile**: Production image (Node.js Alpine, compiled JS) - PRODUCTION ONLY
+- **fly.toml**: Fly.io deployment configuration
 - Auto-scaling (min 0 machines, auto-stop/start)
-- Two process groups: `web` and `cron`
+- Two process groups: `web` (Fastify) and `cron` (supercronic)
 - Redis connection via `REDIS_URL` environment variable
 - Process detection via `FLY_PROCESS_GROUP` env var
+- Deploy with: `cd backend && fly deploy`
+
+**Important**: Docker Compose is NOT used in production. Fly.io builds and deploys using the standard Dockerfile.
 
 ## Testing
 

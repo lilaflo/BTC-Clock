@@ -93,7 +93,7 @@ const playAlarmSound = async (alarmSound: string) => {
 
 <style scoped>
 .settings {
-  position: fixed;
+  position: absolute;
   top: -400px;
   left: 0;
   right: 0;
@@ -103,6 +103,7 @@ const playAlarmSound = async (alarmSound: string) => {
   background: rgba(0, 0, 0, 0.9);
   z-index: 1000;
   transition: top 0.5s ease;
+  box-shadow: 0 5px 10px 0 rgba(0, 0, 0, 0.5);
 }
 
 .settings.show {

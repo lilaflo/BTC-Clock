@@ -4,7 +4,7 @@ import { createPlugin } from "@tauri-store/pinia";
 import App from "./App.vue";
 import VueApexCharts from "vue3-apexcharts";
 
-import "../public/style.css";
+import "./style.css";
 
 const app = createApp(App);
 const pinia = createPinia();

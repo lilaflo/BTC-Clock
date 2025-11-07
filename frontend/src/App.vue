@@ -1,15 +1,52 @@
 <script setup lang="ts">
-import { ref, onMounted, watch } from "vue";
-import { useSettingsStore } from "./stores/settings";
+import { ref, onMounted, watch, onUnmounted, reactive } from "vue";
 import { get_current_btc_price as fetchBtcPrice } from "./BtcPriceFetcher";
 import Settings from "./components/Settings.vue";
+import { appWindow } from "@tauri-apps/api/window";
+import { invoke } from "@tauri-apps/api/tauri";
 
-const settings = useSettingsStore();
+// Settings state
+const settings = reactive({
+  updateInterval: 1,
+  currencyCode: "USD",
+  colors: {
+    good: "#00ff00",
+    bad: "#ff0000",
+    neutral: "#ffffff",
+  },
+  enable: {
+    alarmSoundAbove: false,
+    alarmSoundBelow: false,
+  },
+  alarmPriceAbove: 0,
+  alarmPriceBelow: 0,
+  alarmSoundAbove: "default",
+  alarmSoundBelow: "default",
+  alarmSounds: {
+    default: "alarm.mp3",
+  },
+  locale: "en-US",
+  chartOptions: {
+    chart: {
+      type: "line",
+      animations: {
+        enabled: false,
+      },
+    },
+    stroke: {
+      curve: "smooth",
+      width: 2,
+    },
+    colors: ["#00ff00"],
+  },
+});
 
 const showSettings = ref(false);
 const currentAudio = ref<HTMLAudioElement | null>(null);
 const btcPrice = ref<number>(0);
 const latestUpdate = ref<Date>(new Date());
+const isWindowFocused = ref(true);
+const timerId = ref<number | null>(null);
 
 const calculateNextUpdate = () => {
   const now = new Date();
@@ -23,12 +60,19 @@ const calculateNextUpdate = () => {
   return next.getTime() - now.getTime();
 };
 
-const scheduleNextUpdate = () => {
+const scheduleNextUpdate = async () => {
+  if (timerId.value) {
+    await invoke("cancel_timer", { id: timerId.value });
+  }
+
   const delay = calculateNextUpdate();
-  setTimeout(async () => {
-    await updatePrices();
-    scheduleNextUpdate();
-  }, delay);
+  timerId.value = await invoke<number>("schedule_timer", {
+    delay: delay,
+    callback: async () => {
+      await updatePrices();
+      scheduleNextUpdate();
+    },
+  });
 };
 
 const numberFormat = (price: number) => {
@@ -51,70 +95,99 @@ const headlineStyle = ref({ color: settings.colors.neutral });
 
 const playAlarmSound = async (alarmSound: string) => {
   try {
+    // Clean up previous audio
     if (currentAudio.value) {
       currentAudio.value.pause();
       currentAudio.value.currentTime = 0;
+      currentAudio.value = null;
     }
 
-    const audio = new Audio(
-      `/sounds/${
-        settings.alarmSounds[alarmSound as keyof typeof settings.alarmSounds]
-      }`
-    );
+    const soundPath =
+      settings.alarmSounds[alarmSound as keyof typeof settings.alarmSounds];
+    if (!soundPath) return;
+
+    const audio = new Audio(`/sounds/${soundPath}`);
     currentAudio.value = audio;
     audio.volume = 0.3;
+
+    // Add error handling for audio loading
+    audio.addEventListener("error", (e) => {
+      console.error("Error loading audio:", e);
+      currentAudio.value = null;
+    });
+
     await audio.play().catch((error) => {
-      console.log("Audio playback was prevented by the browser:", error);
+      console.error("Audio playback was prevented:", error);
+      currentAudio.value = null;
     });
   } catch (error) {
-    console.log("Error playing sound:", error);
+    console.error("Error playing sound:", error);
+    currentAudio.value = null;
   }
 };
 
 const updatePrices = async () => {
   const btcPrices = await fetchBtcPrice(settings.currencyCode);
-  latestUpdate.value = btcPrices[btcPrices.length - 1][0];
   const newBtcPrice = btcPrices[btcPrices.length - 1][1];
-  headlineStyle.value.color = settings.colors.neutral;
+  const oldPrice = btcPrice.value;
 
-  // Check if price crosses above the alarm threshold
-  if (
-    settings.alarmPriceAbove &&
-    newBtcPrice >= settings.alarmPriceAbove &&
-    btcPrice.value < settings.alarmPriceAbove &&
-    settings.enable.alarmSoundAbove
-  ) {
-    playAlarmSound(settings.alarmSoundAbove);
-  }
+  // Update price and series data
+  btcPrice.value = newBtcPrice;
+  series.value[0].data = btcPrices;
+  latestUpdate.value = btcPrices[btcPrices.length - 1][0];
 
-  if (
-    settings.alarmPriceBelow &&
-    newBtcPrice <= settings.alarmPriceBelow &&
-    btcPrice.value > settings.alarmPriceBelow &&
-    settings.enable.alarmSoundBelow
-  ) {
-    playAlarmSound(settings.alarmSoundBelow);
-  }
-
-  if (btcPrice.value) {
+  // Handle price change color animation
+  if (oldPrice) {
     headlineStyle.value.color =
-      newBtcPrice > btcPrice.value
+      newBtcPrice > oldPrice
         ? settings.colors.good
-        : newBtcPrice < btcPrice.value
+        : newBtcPrice < oldPrice
         ? settings.colors.bad
         : settings.colors.neutral;
+
     setTimeout(() => {
       headlineStyle.value.color = settings.colors.neutral;
     }, 2000);
   }
-  btcPrice.value = newBtcPrice;
-  series.value[0].data = btcPrices;
+
+  // Handle alarm conditions
+  if (oldPrice) {
+    const shouldAlarmAbove =
+      settings.enable.alarmSoundAbove &&
+      settings.alarmPriceAbove &&
+      newBtcPrice >= settings.alarmPriceAbove &&
+      oldPrice < settings.alarmPriceAbove;
+
+    const shouldAlarmBelow =
+      settings.enable.alarmSoundBelow &&
+      settings.alarmPriceBelow &&
+      newBtcPrice <= settings.alarmPriceBelow &&
+      oldPrice > settings.alarmPriceBelow;
+
+    if (shouldAlarmAbove) {
+      playAlarmSound(settings.alarmSoundAbove);
+    } else if (shouldAlarmBelow) {
+      playAlarmSound(settings.alarmSoundBelow);
+    }
+  }
 };
 
 onMounted(async () => {
-  await settings.$tauri.start();
   await updatePrices();
-  scheduleNextUpdate();
+  await scheduleNextUpdate();
+
+  // Set up window focus listener
+  const unlisten = await appWindow.onFocusChanged(
+    (event: { payload: boolean }) => {
+      isWindowFocused.value = event.payload;
+      if (event.payload) {
+        // When window regains focus, immediately update prices and reschedule
+        updatePrices();
+        scheduleNextUpdate();
+      }
+    }
+  );
+
   // Set upper alarm to 500 above current price in steps of 500
   if (settings.enable.alarmSoundAbove) {
     settings.alarmPriceAbove = btcPrice.value + 500;
@@ -124,9 +197,21 @@ onMounted(async () => {
     settings.alarmPriceBelow = btcPrice.value - 500;
     settings.alarmPriceBelow = Math.floor(settings.alarmPriceBelow / 500) * 500;
   }
+
+  // Clean up the listener and timer when component is unmounted
+  onUnmounted(async () => {
+    unlisten();
+    if (timerId.value) {
+      await invoke("cancel_timer", { id: timerId.value });
+    }
+    if (currentAudio.value) {
+      currentAudio.value.pause();
+      currentAudio.value = null;
+    }
+  });
 });
 
-// Watch for changes of the currency code. If the currency code is changed, update the prices
+// Watch for changes of the currency code
 watch(
   () => settings.currencyCode,
   async () => {
@@ -134,7 +219,7 @@ watch(
   }
 );
 
-// Watch for changes of the alarm sound. If the alarm sound is changed, play the new alarm sound
+// Watch for changes of the alarm sound
 watch(
   () => settings.alarmSoundAbove,
   () => {

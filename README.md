@@ -152,6 +152,23 @@ From the root directory:
 
 See `backend/.env.example` for a complete template.
 
+### Frontend
+
+The frontend uses Vite's built-in `.env` file support to configure the backend URL:
+
+- **Development** (`.env.development`):
+  - `VITE_BACKEND_URL=http://localhost:3000` - Connects to local backend
+  - Used automatically when running `pnpm dev` or `pnpm run dev`
+
+- **Production** (`.env.production`):
+  - `VITE_BACKEND_URL=https://btc-clock.fly.dev` - Connects to Fly.io backend
+  - Used automatically when running `pnpm build` or `pnpm tauri build`
+
+- **Template** (`.env.example`):
+  - Copy to `.env.local` for custom local configuration
+
+**Note**: Vite only exposes environment variables prefixed with `VITE_` to the client-side code.
+
 ## API Endpoints
 
 ### GET `/`

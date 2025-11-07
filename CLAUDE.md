@@ -44,12 +44,17 @@ pnpm test               # Run tests with vitest
 ```bash
 cd frontend
 pnpm install            # Install dependencies
-pnpm run dev            # Start Vite dev server (port 1420)
-pnpm run build          # Build production bundle
+pnpm run dev            # Start Vite dev server (port 1420) - uses .env.development
+pnpm run build          # Build production bundle - uses .env.production
 pnpm tauri dev          # Run Tauri app in development
 pnpm tauri build        # Build production Tauri app
 vue-tsc --noEmit        # Type check without emitting
 ```
+
+**Environment Variables**: Frontend uses Vite's built-in `.env` file support:
+- `.env.development`: Development settings (connects to `http://localhost:3000`)
+- `.env.production`: Production settings (connects to `https://btc-clock.fly.dev`)
+- `.env.example`: Template for developers
 
 ### Git Workflow
 - Never commit directly to `main` branch
@@ -98,7 +103,10 @@ vue-tsc --noEmit        # Type check without emitting
   - Enables precise alarm scheduling without setInterval drift
 
 **Price Fetching:**
-- Fetches from `https://btc-clock.fly.dev/?symbol={CURRENCY}`
+- Backend URL configured via `VITE_BACKEND_URL` environment variable
+  - Development (`.env.development`): `http://localhost:3000`
+  - Production (`.env.production`): `https://btc-clock.fly.dev`
+- Vite automatically loads the appropriate `.env` file based on mode
 - Updates synchronized to minute boundaries based on `updateInterval` setting
 - Re-fetches on window focus regain
 

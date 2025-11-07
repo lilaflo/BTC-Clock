@@ -13,15 +13,15 @@ A desktop application for tracking Bitcoin prices across multiple currencies wit
 
 ## Architecture
 
-This is a **pnpm workspace monorepo** with two packages:
+This is a **pnpm workspace monorepo** with two scoped packages:
 
-### Backend
+### Backend (`@btcclock/backend`)
 - **Runtime**: Node.js 22+ with Fastify 5
 - **Database**: Redis for price storage and history
 - **Deployment**: Fly.io with auto-scaling
 - **Cron**: Fetches prices from blockchain.info every 5 minutes
 
-### Frontend
+### Frontend (`@btcclock/frontend`)
 - **Framework**: Vue 3 (Composition API) + TypeScript
 - **Desktop**: Tauri 2 for native capabilities
 - **State**: Pinia with automatic persistence

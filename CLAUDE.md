@@ -11,7 +11,9 @@ BTC Clock is a desktop application for tracking Bitcoin prices across multiple c
 
 The backend fetches BTC prices from blockchain.info every 5 minutes via cron job and serves historical price data via HTTP API. The frontend displays real-time prices with charts and configurable alarms.
 
-**Monorepo Structure**: This is a pnpm workspace monorepo with `backend` and `frontend` packages.
+**Monorepo Structure**: This is a pnpm workspace monorepo with two scoped packages:
+- `@btcclock/backend` - Node.js/Fastify backend
+- `@btcclock/frontend` - Vue 3/Tauri frontend
 
 ## Development Commands
 

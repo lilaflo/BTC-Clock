@@ -1,48 +1,50 @@
 <template>
   <div class="settings" :class="{ show: props.show }">
-    <h2 class="title row">
-      Settings
-      <button
-        class="close"
-        @click="emit('close-settings')"
-        aria-label="Close settings"
-      >
-        &times;
-      </button>
-    </h2>
-
-    <div class="row">
-      <label for="currency">Currency</label>
-      <select v-model="settings.currencyCode">
-        <option
-          v-for="code in settings.currencyCodes"
-          :key="code"
-          :value="code"
+    <main>
+      <h2 class="title row">
+        Settings
+        <button
+          class="close"
+          @click="emit('close-settings')"
+          aria-label="Close settings"
         >
-          {{ code }}
-        </option>
-      </select>
-    </div>
+          &times;
+        </button>
+      </h2>
 
-    <AlarmSettings
-      v-model:enabled="settings.enable.alarmSoundAbove"
-      v-model:price="settings.alarmPriceAbove"
-      v-model:sound="settings.alarmSoundAbove"
-      :other-price="settings.alarmPriceBelow"
-      :alarm-sounds="settings.alarmSounds"
-      label="Alarm when price is above"
-      @play-sound="playAlarmSound"
-    />
+      <div class="row">
+        <label for="currency">Currency</label>
+        <select v-model="settings.currencyCode">
+          <option
+            v-for="code in settings.currencyCodes"
+            :key="code"
+            :value="code"
+          >
+            {{ code }}
+          </option>
+        </select>
+      </div>
 
-    <AlarmSettings
-      v-model:enabled="settings.enable.alarmSoundBelow"
-      v-model:price="settings.alarmPriceBelow"
-      v-model:sound="settings.alarmSoundBelow"
-      :other-price="settings.alarmPriceAbove"
-      :alarm-sounds="settings.alarmSounds"
-      label="Alarm when price is below"
-      @play-sound="playAlarmSound"
-    />
+      <AlarmSettings
+        v-model:enabled="settings.enable.alarmSoundAbove"
+        v-model:price="settings.alarmPriceAbove"
+        v-model:sound="settings.alarmSoundAbove"
+        :other-price="settings.alarmPriceBelow"
+        :alarm-sounds="settings.alarmSounds"
+        label="Alarm when price is above"
+        @play-sound="playAlarmSound"
+      />
+
+      <AlarmSettings
+        v-model:enabled="settings.enable.alarmSoundBelow"
+        v-model:price="settings.alarmPriceBelow"
+        v-model:sound="settings.alarmSoundBelow"
+        :other-price="settings.alarmPriceAbove"
+        :alarm-sounds="settings.alarmSounds"
+        label="Alarm when price is below"
+        @play-sound="playAlarmSound"
+      />
+    </main>
 
     <footer v-memo>
       <p>BTC Clock v{{ version }}</p>
@@ -52,7 +54,7 @@
 
 <script setup lang="ts">
 import { useSettingsStore } from "../stores/settings";
-import { PropType, ref } from "vue";
+import { ref } from "vue";
 import { version } from "../../package.json";
 import AlarmSettings from "./AlarmSettings.vue";
 
@@ -94,21 +96,25 @@ const playAlarmSound = async (alarmSound: string) => {
 <style scoped>
 .settings {
   position: absolute;
-  top: -400px;
+  top: -100%;
   left: 0;
   right: 0;
-  height: 400px;
-  padding: 20px;
+  padding: 2rem;
   color: white;
-  background: rgba(0, 0, 0, 0.9);
-  z-index: 1000;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 10;
   transition: top 0.5s ease;
-  box-shadow: 0 5px 10px 0 rgba(0, 0, 0, 0.5);
+  font-family: sans-serif;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .settings.show {
   top: 0;
-  box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.5);
+  box-shadow: 0 10px 10px 0 rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(5px);
+  height: 100%;
 }
 
 .title {
@@ -132,22 +138,23 @@ const playAlarmSound = async (alarmSound: string) => {
   display: flex;
   align-items: center;
   justify-content: center;
+  opacity: 0.5;
+  transition: opacity 0.3s ease;
+}
+.close:hover {
+  opacity: 1;
 }
 
 .row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 15px;
+  margin: 15px 0;
 }
 
 footer {
-  position: absolute;
-  bottom: 100px;
-  left: 0;
-  right: 0;
   text-align: center;
-  font-size: 12px;
+  font-size: 0.5rem;
   opacity: 0.5;
 }
 

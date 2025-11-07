@@ -267,15 +267,22 @@ watch(
 
 <style scoped>
 .wrapper {
-  width: 100%;
-  height: 100%;
+  width: 720px;
+  height: 320px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   position: relative;
-  overflow: hidden;
   z-index: 1;
+  background: linear-gradient(
+    to bottom right,
+    rgb(118, 76, 10),
+    rgb(46, 27, 3)
+  );
 }
 
 .container {
@@ -298,13 +305,14 @@ watch(
   z-index: -1;
   opacity: 0.5;
 }
+
 .settings-icon {
-  opacity: 0.4;
+  opacity: 0.24;
   position: absolute;
   top: 10px;
   right: 10px;
   cursor: pointer;
-  z-index: 900;
+  z-index: 2;
   background: none;
   border: none;
   color: v-bind("settings.colors.neutral");
@@ -313,5 +321,35 @@ watch(
 }
 .settings-icon:hover {
   opacity: 1;
+}
+
+h1 {
+  font-family: "led";
+  font-size: 50px;
+  padding: 0;
+  margin: 0 0 5px;
+  transition: color 0.5s ease;
+  text-shadow: 0 0 10px rgba(246, 235, 20, 0.7);
+  animation: pulsate 2s ease-in-out infinite;
+}
+
+small {
+  font-family: monospace;
+  font-size: 85%;
+  display: block;
+  color: orange;
+  opacity: 0.7;
+}
+
+@keyframes pulsate {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 </style>

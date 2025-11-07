@@ -1,0 +1,167 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project Overview
+
+BTC Clock is a desktop application for tracking Bitcoin prices across multiple currencies. It consists of:
+
+- **Frontend**: Tauri-based desktop app (Vue 3 + TypeScript)
+- **Backend**: Node.js/Fastify web server with Redis storage, deployed on Fly.io
+
+The backend fetches BTC prices from blockchain.info every 5 minutes via cron job and serves historical price data via HTTP API. The frontend displays real-time prices with charts and configurable alarms.
+
+**Monorepo Structure**: This is a pnpm workspace monorepo with `backend` and `frontend` packages.
+
+## Development Commands
+
+### Root (Monorepo)
+```bash
+pnpm install             # Install all workspace dependencies
+pnpm dev:backend        # Start backend dev server
+pnpm dev:frontend       # Start frontend dev server
+pnpm build:backend      # Build backend
+pnpm build:frontend     # Build frontend
+pnpm test               # Run tests in all packages
+```
+
+### Backend (Node.js + Fastify + pnpm)
+```bash
+cd backend
+pnpm install            # Install dependencies
+pnpm dev                # Start web server with watch mode (port 3000)
+pnpm build              # Compile TypeScript to dist/
+pnpm start              # Start compiled server
+pnpm cron               # Run price fetch manually
+pnpm test               # Run tests with vitest
+```
+
+**Environment**: Requires `REDIS_URL` environment variable for Redis connection.
+
+### Frontend (Tauri + Vue + pnpm)
+```bash
+cd frontend
+pnpm install            # Install dependencies
+pnpm run dev            # Start Vite dev server (port 1420)
+pnpm run build          # Build production bundle
+pnpm tauri dev          # Run Tauri app in development
+pnpm tauri build        # Build production Tauri app
+vue-tsc --noEmit        # Type check without emitting
+```
+
+### Git Workflow
+- Never commit directly to `main` branch
+- Always create feature branches for changes
+- Clean staging area after commits
+
+## Architecture
+
+### Backend Architecture
+
+**Redis Data Structure:**
+- `price:{SYMBOL}` (hash): Latest price and timestamp for each currency
+- `history:{SYMBOL}` (sorted set): Historical prices (last 1000 entries), scored by timestamp
+
+**Processes:**
+- `web` process: Fastify HTTP server (`src/index.ts`) serving price data via `/` endpoint with `?symbol=` query param
+- `cron` process: Price fetcher (`src/crontab.ts`) runs every 5 minutes via supercronic
+
+**API Response Format:**
+```typescript
+[{ price: number, timestamp: string }, ...]
+```
+
+### Frontend Architecture
+
+**Tech Stack:**
+- Vue 3 Composition API with `<script setup>`
+- Pinia for state management (with Tauri persistence via `@tauri-store/pinia`)
+- ApexCharts for price visualization
+- Tauri 1.5 for native capabilities
+
+**Key Components:**
+- `App.vue`: Main component managing price updates, alarms, and charts
+- `Settings.vue`: Settings panel for currency, colors, alarms, update intervals
+- `AlarmSettings.vue`: Dedicated alarm configuration component
+
+**State Management:**
+- `stores/settings.ts`: Centralized settings (currency, locale, colors, alarms, chart options)
+  - Persisted to Tauri store automatically
+  - Color constants defined outside store to prevent reactivity issues
+
+**Rust Backend (Tauri):**
+- `main.rs`: Timer management system with `schedule_timer` and `cancel_timer` commands
+  - Uses Tokio async runtime for scheduling
+  - Maintains timer state with unique IDs
+  - Enables precise alarm scheduling without setInterval drift
+
+**Price Fetching:**
+- Fetches from `https://btc-clock.fly.dev/?symbol={CURRENCY}`
+- Updates synchronized to minute boundaries based on `updateInterval` setting
+- Re-fetches on window focus regain
+
+### Type Definitions
+
+Located in `backend/types/` and `frontend/types/`:
+- `CurrencyData.ts`: Price data structure from API
+- `PriceResponse.ts`: blockchain.info API response format
+
+### Source Structure
+
+Backend uses `src/` for TypeScript source files, compiled to `dist/` for production:
+- `src/index.ts`: Fastify web server
+- `src/crontab.ts`: Price fetcher cron job
+- `src/init.ts`: Redis client initialization
+
+## Important Patterns
+
+### Color Management
+Colors are defined as constants (`DEFAULT_COLORS`) outside the Pinia store to avoid Vue reactivity issues. Use `setColor()` action to update colors.
+
+### Timer Scheduling
+The frontend uses Tauri's Rust-based timer system instead of JavaScript `setInterval` for precise scheduling. Always cancel timers on component unmount.
+
+### Alarm Logic
+Alarms trigger only on threshold crossings (price moving from below to above, or above to below). Prevents repeated alarm firing.
+
+### Price History
+Backend maintains sorted sets with timestamp-based scores, automatically trimming to last 1000 entries per currency symbol.
+
+## Deployment
+
+Backend deploys to Fly.io with:
+- Auto-scaling (min 0 machines, auto-stop/start)
+- Two process groups: `web` and `cron`
+- Redis connection via `REDIS_URL` environment variable
+- Process detection via `FLY_PROCESS_GROUP` env var
+
+## Testing
+
+Write unit tests for:
+- New utility functions (use Vitest for backend tests)
+- Price calculation and formatting logic
+- Alarm threshold detection
+- State management actions
+
+For Tauri commands, test via integration tests or manual testing in the app.
+
+## Technology Stack
+
+**Backend:**
+- Runtime: Node.js 22+
+- Web Framework: Fastify 5
+- Database: Redis 4
+- TypeScript compilation via tsc
+- Development: tsx for hot reloading
+- Testing: Vitest
+
+**Frontend:**
+- Framework: Vue 3 (Composition API)
+- Build: Vite
+- Desktop: Tauri 2
+- State: Pinia with persistence
+- Charts: ApexCharts
+
+**Package Management:**
+- pnpm workspace monorepo
+- Requires pnpm 9.0+

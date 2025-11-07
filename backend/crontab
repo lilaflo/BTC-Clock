@@ -1,1 +1,1 @@
-*/5 * * * * cd /app && bun crontab.ts >> /app/cron.log 2>&1
+*/5 * * * * cd /app && node dist/crontab.js >> /app/cron.log 2>&1

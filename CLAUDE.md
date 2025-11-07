@@ -20,8 +20,9 @@ The backend fetches BTC prices from blockchain.info every 5 minutes via cron job
 ### Root (Monorepo)
 ```bash
 pnpm install             # Install all workspace dependencies
-pnpm dev:backend        # Start backend dev server
-pnpm dev:frontend       # Start frontend dev server
+pnpm dev                # Start full dev environment (Docker Compose + Frontend)
+pnpm dev:backend        # Start backend dev server only (requires Redis)
+pnpm dev:frontend       # Start frontend dev server only
 pnpm build:backend      # Build backend
 pnpm build:frontend     # Build frontend
 pnpm test               # Run tests in all packages
@@ -142,7 +143,7 @@ Backend maintains sorted sets with timestamp-based scores, automatically trimmin
 ### Local Development
 - **docker-compose.yml**: Local dev environment (Redis + Backend) - LOCAL ONLY
 - **Dockerfile.dev**: Development image with hot reload via tsx - LOCAL ONLY
-- Run with `pnpm dev` (Docker) or `pnpm dev:local` (local Redis)
+- Run with `pnpm dev` from root directory
 
 ### Production (Fly.io)
 - **Dockerfile**: Production image (Node.js Alpine, compiled JS) - PRODUCTION ONLY

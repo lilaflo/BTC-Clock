@@ -29,25 +29,10 @@ This is a **pnpm workspace monorepo** with two scoped packages:
 
 ## Prerequisites
 
-### For Local Development Only
-
-Choose one option for backend development:
-
-**Option 1: Docker Compose (Easier)**
-- Docker & Docker Compose
-- Automatically starts Redis + Backend together
-- No manual Redis setup needed
-
-**Option 2: Local Redis**
-- Node.js 22+
-- pnpm 9.0+
-- Redis server (installed locally)
-- Requires manual Redis management
-
-**For Frontend Development:**
-- Node.js 22+
-- pnpm 9.0+
-- Rust & Tauri CLI (for desktop app builds)
+- **Docker & Docker Compose** - For local backend development
+- **Node.js 22+** - For frontend development
+- **pnpm 9.0+** - Package manager
+- **Rust & Tauri CLI** - For desktop app builds (optional)
 
 **Note**: Docker Compose is for local development only. Production deployment to Fly.io uses the standard Dockerfile.
 
@@ -61,7 +46,6 @@ pnpm install
 
 ### Start Full Development Environment
 
-**Option 1: With Docker (Recommended)**
 ```bash
 pnpm dev
 ```
@@ -73,33 +57,11 @@ This single command will:
 
 **Requirements**: Docker & Docker Compose must be running.
 
-**Option 2: Without Docker (Local Redis)**
-```bash
-pnpm dev:local
-```
-
-This command starts:
-- 🔧 Backend dev server (tsx with hot reload)
-- 🎨 Frontend dev server (Vite)
-
-**Requirements**: Local Redis server must be running and `REDIS_URL` environment variable set (e.g., `redis://localhost:6379`).
-
 ### Backend Development (Individual)
 
-**With Docker Compose:**
 ```bash
 cd backend
 docker-compose up
-```
-
-**Without Docker:**
-```bash
-# Requires Redis running and REDIS_URL env var set
-pnpm dev:backend
-
-# Or navigate to backend directory
-cd backend
-pnpm dev
 ```
 
 The backend server runs on `http://localhost:3000`
@@ -134,7 +96,6 @@ cd frontend && pnpm tauri build
 From the root directory:
 
 - `pnpm dev` - Start full dev environment (Docker Compose + Frontend) - **requires Docker**
-- `pnpm dev:local` - Start full dev environment (Local backend + Frontend) - **requires local Redis**
 - `pnpm dev:backend` - Start backend only (requires Redis)
 - `pnpm dev:frontend` - Start frontend only
 - `pnpm build:backend` - Build backend for production
@@ -275,7 +236,7 @@ Distributable apps are created in `frontend/src-tauri/target/release/`
 ### Local Development
 - **docker-compose.yml**: Runs Redis + Backend in containers (local dev only)
 - **Dockerfile.dev**: Development image with hot reload via tsx
-- **pnpm dev** or **pnpm dev:local**: Start development servers
+- **pnpm dev**: Start development servers (Docker Compose + Frontend)
 
 ### Production Deployment
 - **Dockerfile**: Production image for Fly.io (Node.js Alpine, compiled JS)

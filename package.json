@@ -4,7 +4,6 @@
   "private": true,
   "scripts": {
     "dev": "concurrently --names \"DOCKER,FRONTEND\" -c \"blue,magenta\" \"cd backend && docker-compose up\" \"pnpm dev:frontend\"",
-    "dev:local": "concurrently --names \"BACKEND,FRONTEND\" -c \"blue,magenta\" \"pnpm dev:backend\" \"pnpm dev:frontend\"",
     "dev:backend": "pnpm --filter @btcclock/backend dev",
     "dev:frontend": "pnpm --filter @btcclock/frontend dev",
     "build:backend": "pnpm --filter @btcclock/backend build",

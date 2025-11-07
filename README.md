@@ -51,9 +51,10 @@ pnpm dev
 ```
 
 This single command will:
-- 🐳 Start Docker Compose (Redis + Backend with hot reload)
+- 🐳 Start Docker Compose (Redis + Backend + Cron with hot reload)
 - 🎨 Start Frontend dev server (Vite)
 - 📊 Display color-coded logs from both services
+- ⏰ Fetch BTC prices immediately on startup, then every 5 minutes
 
 **Requirements**: Docker & Docker Compose must be running.
 
@@ -171,8 +172,10 @@ btcclock/
 │   │   ├── crontab.ts       # Price fetcher
 │   │   └── init.ts          # Redis client
 │   ├── types/               # TypeScript definitions
-│   ├── docker-compose.yml   # LOCAL DEV ONLY: Redis + Backend
+│   ├── docker-compose.yml   # LOCAL DEV ONLY: Redis + Backend + Cron
 │   ├── Dockerfile.dev       # LOCAL DEV ONLY: Dev image with hot reload
+│   ├── crontab.dev          # LOCAL DEV ONLY: Development cron schedule
+│   ├── crontab              # PRODUCTION: Production cron schedule
 │   ├── Dockerfile           # PRODUCTION: Fly.io deployment image
 │   ├── fly.toml            # PRODUCTION: Fly.io deployment config
 │   └── package.json
@@ -234,9 +237,11 @@ Distributable apps are created in `frontend/src-tauri/target/release/`
 ## Development vs Production
 
 ### Local Development
-- **docker-compose.yml**: Runs Redis + Backend in containers (local dev only)
-- **Dockerfile.dev**: Development image with hot reload via tsx
+- **docker-compose.yml**: Runs Redis + Backend + Cron in containers (local dev only)
+- **Dockerfile.dev**: Development image with hot reload via tsx and supercronic
+- **crontab.dev**: Development cron schedule (runs every 5 minutes)
 - **pnpm dev**: Start development servers (Docker Compose + Frontend)
+- Cron fetches prices immediately on startup, then every 5 minutes
 
 ### Production Deployment
 - **Dockerfile**: Production image for Fly.io (Node.js Alpine, compiled JS)

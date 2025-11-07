@@ -9,7 +9,8 @@
     "build:backend": "pnpm --filter @btcclock/backend build",
     "build:frontend": "pnpm --filter @btcclock/frontend build",
     "test": "pnpm -r test",
-    "lint": "pnpm -r lint"
+    "lint": "pnpm -r lint",
+    "cron": "pnpm --filter @btcclock/backend cron"
   },
   "devDependencies": {
     "concurrently": "^9.1.0",

@@ -1,0 +1,2 @@
+# Development crontab - runs every 5 minutes using tsx
+*/5 * * * * cd /app/backend && pnpm cron >> /app/backend/cron.log 2>&1

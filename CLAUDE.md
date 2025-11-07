@@ -141,9 +141,11 @@ Backend maintains sorted sets with timestamp-based scores, automatically trimmin
 ## Deployment
 
 ### Local Development
-- **docker-compose.yml**: Local dev environment (Redis + Backend) - LOCAL ONLY
-- **Dockerfile.dev**: Development image with hot reload via tsx - LOCAL ONLY
+- **docker-compose.yml**: Local dev environment (Redis + Backend + Cron) - LOCAL ONLY
+- **Dockerfile.dev**: Development image with hot reload via tsx and supercronic - LOCAL ONLY
+- **crontab.dev**: Development cron schedule (runs every 5 minutes)
 - Run with `pnpm dev` from root directory
+- Cron job runs immediately on startup, then every 5 minutes
 
 ### Production (Fly.io)
 - **Dockerfile**: Production image (Node.js Alpine, compiled JS) - PRODUCTION ONLY

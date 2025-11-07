@@ -1,8 +1,14 @@
 # Development Dockerfile with hot reloading for monorepo
 FROM node:22-alpine
 
-# Install pnpm
-RUN npm install -g pnpm@9.15.4
+# Install pnpm and supercronic
+RUN npm install -g pnpm@9.15.4 && \
+    apk add --no-cache curl ca-certificates && \
+    curl -fsSLO "https://github.com/aptible/supercronic/releases/download/v0.2.29/supercronic-linux-amd64" && \
+    echo "cd48d45c4b10f3f0bfdd3a57d054cd05ac96812b  supercronic-linux-amd64" | sha1sum -c - && \
+    chmod +x supercronic-linux-amd64 && \
+    mv supercronic-linux-amd64 /usr/local/bin/supercronic && \
+    apk del curl
 
 # Set working directory
 WORKDIR /app

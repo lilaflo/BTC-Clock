@@ -40,6 +40,29 @@ services:
       - btc-clock
     restart: unless-stopped
 
+  cron:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile.dev
+    container_name: btc-clock-cron
+    environment:
+      - NODE_ENV=development
+      - REDIS_URL=redis://redis:6379
+    volumes:
+      - .:/app/backend
+      - ../pnpm-lock.yaml:/app/pnpm-lock.yaml
+      - ../pnpm-workspace.yaml:/app/pnpm-workspace.yaml
+      - /app/node_modules
+      - /app/backend/node_modules
+      - /app/backend/dist
+    depends_on:
+      redis:
+        condition: service_healthy
+    command: sh -c "cd /app/backend && pnpm cron && sleep 10 && supercronic crontab.dev"
+    networks:
+      - btc-clock
+    restart: unless-stopped
+
 volumes:
   redis-data:
     driver: local

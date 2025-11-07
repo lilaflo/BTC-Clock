@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "dev": "concurrently --names \"DOCKER,FRONTEND\" -c \"blue,magenta\" \"cd backend && docker-compose up\" \"pnpm dev:frontend\"",
     "dev:backend": "pnpm --filter backend dev",
     "dev:frontend": "pnpm --filter frontend dev",
     "build:backend": "pnpm --filter backend build",
@@ -11,6 +12,7 @@
     "lint": "pnpm -r lint"
   },
   "devDependencies": {
+    "concurrently": "^9.1.0",
     "typescript": "^5.7.2"
   },
   "engines": {

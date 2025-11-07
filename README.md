@@ -29,9 +29,16 @@ This is a **pnpm workspace monorepo** with two packages:
 
 ## Prerequisites
 
+### Option 1: Docker (Recommended)
+- Docker & Docker Compose
+- Node.js 22+ (for frontend)
+- pnpm 9.0+
+- Rust & Tauri CLI (for frontend desktop app)
+
+### Option 2: Local Development
 - Node.js 22+
 - pnpm 9.0+
-- Redis (for backend development)
+- Redis server
 - Rust & Tauri CLI (for frontend desktop app)
 
 ## Quick Start
@@ -42,10 +49,31 @@ This is a **pnpm workspace monorepo** with two packages:
 pnpm install
 ```
 
-### Backend Development
+### Start Full Development Environment (Recommended)
 
 ```bash
-# Start backend dev server (requires REDIS_URL env var)
+# Start everything: Docker Compose (Redis + Backend) + Frontend
+pnpm dev
+```
+
+This single command will:
+- 🐳 Start Docker Compose (Redis + Backend with hot reload)
+- 🎨 Start Frontend dev server (Vite)
+- 📊 Display color-coded logs from both services
+
+**Note**: Requires Docker & Docker Compose installed.
+
+### Backend Development (Individual)
+
+**With Docker Compose:**
+```bash
+cd backend
+docker-compose up
+```
+
+**Without Docker:**
+```bash
+# Requires Redis running and REDIS_URL env var set
 pnpm dev:backend
 
 # Or navigate to backend directory
@@ -55,7 +83,7 @@ pnpm dev
 
 The backend server runs on `http://localhost:3000`
 
-### Frontend Development
+### Frontend Development (Individual)
 
 ```bash
 # Start frontend dev server
@@ -80,12 +108,27 @@ pnpm build:frontend
 cd frontend && pnpm tauri build
 ```
 
+## Available Scripts
+
+From the root directory:
+
+- `pnpm dev` - Start full dev environment (Docker Compose + Frontend)
+- `pnpm dev:backend` - Start backend only
+- `pnpm dev:frontend` - Start frontend only
+- `pnpm build:backend` - Build backend for production
+- `pnpm build:frontend` - Build frontend for production
+- `pnpm test` - Run tests in all packages
+
 ## Environment Variables
 
 ### Backend
 
 - `REDIS_URL`: Redis connection string (required)
+  - With Docker Compose: `redis://redis:6379` (default)
+  - Without Docker: `redis://localhost:6379`
 - `FLY_PROCESS_GROUP`: Process group identifier for Fly.io (`web` or `cron`)
+
+See `backend/.env.example` for a complete template.
 
 ## API Endpoints
 
@@ -124,22 +167,24 @@ cd backend && pnpm test
 btcclock/
 ├── backend/
 │   ├── src/
-│   │   ├── index.ts       # Fastify web server
-│   │   ├── crontab.ts     # Price fetcher
-│   │   └── init.ts        # Redis client
-│   ├── types/             # TypeScript definitions
-│   ├── Dockerfile         # Docker build config
-│   ├── fly.toml          # Fly.io deployment config
+│   │   ├── index.ts         # Fastify web server
+│   │   ├── crontab.ts       # Price fetcher
+│   │   └── init.ts          # Redis client
+│   ├── types/               # TypeScript definitions
+│   ├── docker-compose.yml   # Dev environment (Redis + Backend)
+│   ├── Dockerfile.dev       # Development Docker image
+│   ├── Dockerfile           # Production Docker image
+│   ├── fly.toml            # Fly.io deployment config
 │   └── package.json
 ├── frontend/
 │   ├── src/
-│   │   ├── App.vue       # Main component
-│   │   ├── components/   # Vue components
-│   │   └── stores/       # Pinia stores
-│   ├── src-tauri/        # Tauri Rust backend
+│   │   ├── App.vue         # Main component
+│   │   ├── components/     # Vue components
+│   │   └── stores/         # Pinia stores
+│   ├── src-tauri/          # Tauri Rust backend
 │   └── package.json
-├── pnpm-workspace.yaml   # Workspace configuration
-└── package.json          # Root package with workspace scripts
+├── pnpm-workspace.yaml     # Workspace configuration
+└── package.json            # Root package with workspace scripts
 ```
 
 ## Deployment

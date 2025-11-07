@@ -13,13 +13,26 @@ body,
 html {
   margin: 0;
   padding: 0;
-}
-body {
-  font-family: "Lucida Sans", "Lucida Sans Regular", "Lucida Grande",
-    "Lucida Sans Unicode", Geneva, Verdana, sans-serif;
   height: 100vh;
   width: 100vw;
-  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(to bottom right, rgb(0, 0, 0), rgb(61, 35, 4));
+}
+
+:root {
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+}
+
+#app {
+  font-family: "Lucida Sans", "Lucida Sans Regular", "Lucida Grande",
+    "Lucida Sans Unicode", Geneva, Verdana, sans-serif;
+
   display: flex;
   justify-content: center;
   align-items: center;
@@ -30,22 +43,39 @@ body {
   -webkit-user-select: none;
   -moz-user-select: none;
   -ms-user-select: none;
-}
-:root {
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  -webkit-text-size-adjust: 100%;
-}
 
-/* Match Tauri window dimensions (800x600) for consistent browser preview */
-#app {
   width: 800px;
   height: 600px;
-  max-width: 800px;
-  max-height: 600px;
-  overflow: hidden;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
   border-radius: 8px;
+}
+
+h1 {
+  font-family: "led";
+  font-size: 50px;
+  padding: 0;
+  margin: 0 0 5px;
+  transition: color 0.5s ease;
+  text-shadow: 0 0 10px rgba(246, 235, 20, 0.7);
+  animation: pulsate 2s ease-in-out infinite;
+}
+
+small {
+  font-family: monospace;
+  font-size: 85%;
+  display: block;
+  color: orange;
+  opacity: 0.7;
+}
+
+@keyframes pulsate {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 1;
+  }
 }

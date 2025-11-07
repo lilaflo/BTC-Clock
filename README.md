@@ -29,17 +29,27 @@ This is a **pnpm workspace monorepo** with two packages:
 
 ## Prerequisites
 
-### Option 1: Docker (Recommended)
-- Docker & Docker Compose
-- Node.js 22+ (for frontend)
-- pnpm 9.0+
-- Rust & Tauri CLI (for frontend desktop app)
+### For Local Development Only
 
-### Option 2: Local Development
+Choose one option for backend development:
+
+**Option 1: Docker Compose (Easier)**
+- Docker & Docker Compose
+- Automatically starts Redis + Backend together
+- No manual Redis setup needed
+
+**Option 2: Local Redis**
 - Node.js 22+
 - pnpm 9.0+
-- Redis server
-- Rust & Tauri CLI (for frontend desktop app)
+- Redis server (installed locally)
+- Requires manual Redis management
+
+**For Frontend Development:**
+- Node.js 22+
+- pnpm 9.0+
+- Rust & Tauri CLI (for desktop app builds)
+
+**Note**: Docker Compose is for local development only. Production deployment to Fly.io uses the standard Dockerfile.
 
 ## Quick Start
 
@@ -183,10 +193,10 @@ btcclock/
 │   │   ├── crontab.ts       # Price fetcher
 │   │   └── init.ts          # Redis client
 │   ├── types/               # TypeScript definitions
-│   ├── docker-compose.yml   # Dev environment (Redis + Backend)
-│   ├── Dockerfile.dev       # Development Docker image
-│   ├── Dockerfile           # Production Docker image
-│   ├── fly.toml            # Fly.io deployment config
+│   ├── docker-compose.yml   # LOCAL DEV ONLY: Redis + Backend
+│   ├── Dockerfile.dev       # LOCAL DEV ONLY: Dev image with hot reload
+│   ├── Dockerfile           # PRODUCTION: Fly.io deployment image
+│   ├── fly.toml            # PRODUCTION: Fly.io deployment config
 │   └── package.json
 ├── frontend/
 │   ├── src/
@@ -201,24 +211,67 @@ btcclock/
 
 ## Deployment
 
-The backend is deployed to Fly.io with:
+### Backend Deployment (Fly.io)
 
-- **Auto-scaling**: Scales to zero when idle
+The backend deploys to Fly.io using the **production `Dockerfile`** (not docker-compose):
+
+**Architecture:**
+- **Auto-scaling**: Scales to zero when idle, auto-start on requests
 - **Two process groups**:
-  - `web`: Fastify HTTP server
-  - `cron`: Supercronic for scheduled price fetches
-- **Redis**: Upstash Redis for data persistence
+  - `web`: Fastify HTTP server (Node.js + compiled TypeScript)
+  - `cron`: Supercronic for scheduled price fetches every 5 minutes
+- **Database**: Upstash Redis for price data and history
+- **Region**: Configurable via fly.toml (default: Singapore)
 
-Deploy with:
+**Deployment Process:**
 ```bash
 cd backend
-fly deploy
+pnpm build          # Compile TypeScript to dist/
+fly deploy          # Deploy to Fly.io
 ```
+
+**Important**:
+- ✅ Uses production `Dockerfile` (Node.js Alpine, compiled JS)
+- ❌ Does NOT use `docker-compose.yml` (local dev only)
+- ❌ Does NOT use `Dockerfile.dev` (local dev only)
+
+**Monitoring:**
+```bash
+fly logs            # View live logs
+fly status          # Check deployment status
+fly ssh console     # SSH into running instance
+```
+
+### Frontend Deployment
+
+The frontend is a desktop application built with Tauri:
+
+```bash
+cd frontend
+pnpm tauri build    # Build native desktop app
+```
+
+Distributable apps are created in `frontend/src-tauri/target/release/`
+
+## Development vs Production
+
+### Local Development
+- **docker-compose.yml**: Runs Redis + Backend in containers (local dev only)
+- **Dockerfile.dev**: Development image with hot reload via tsx
+- **pnpm dev** or **pnpm dev:local**: Start development servers
+
+### Production Deployment
+- **Dockerfile**: Production image for Fly.io (Node.js Alpine, compiled JS)
+- **fly.toml**: Fly.io deployment configuration
+- **fly deploy**: Deploy to production
+
+**Key Difference**: Docker Compose is NOT used in production. Fly.io uses the standard Dockerfile directly.
 
 ## Development Tips
 
 - Use `pnpm` for all package management (not npm or yarn)
 - Backend uses `tsx` for hot reloading during development
+- Production backend runs compiled JavaScript from `dist/`
 - Frontend settings persist automatically via Tauri store
 - Always create feature branches (never commit to `main`)
 

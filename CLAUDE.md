@@ -129,11 +129,21 @@ Backend maintains sorted sets with timestamp-based scores, automatically trimmin
 
 ## Deployment
 
-Backend deploys to Fly.io with:
+### Local Development
+- **docker-compose.yml**: Local dev environment (Redis + Backend) - LOCAL ONLY
+- **Dockerfile.dev**: Development image with hot reload via tsx - LOCAL ONLY
+- Run with `pnpm dev` (Docker) or `pnpm dev:local` (local Redis)
+
+### Production (Fly.io)
+- **Dockerfile**: Production image (Node.js Alpine, compiled JS) - PRODUCTION ONLY
+- **fly.toml**: Fly.io deployment configuration
 - Auto-scaling (min 0 machines, auto-stop/start)
-- Two process groups: `web` and `cron`
+- Two process groups: `web` (Fastify) and `cron` (supercronic)
 - Redis connection via `REDIS_URL` environment variable
 - Process detection via `FLY_PROCESS_GROUP` env var
+- Deploy with: `cd backend && fly deploy`
+
+**Important**: Docker Compose is NOT used in production. Fly.io builds and deploys using the standard Dockerfile.
 
 ## Testing
 

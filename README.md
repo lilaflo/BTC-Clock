@@ -1,0 +1,180 @@
+# BTC Clock
+
+A desktop application for tracking Bitcoin prices across multiple currencies with real-time updates, historical charts, and configurable price alarms.
+
+## Features
+
+- 📊 **Real-time Price Tracking**: Monitor BTC prices in multiple fiat currencies
+- 📈 **Historical Charts**: Visualize price trends with interactive ApexCharts
+- ⏰ **Price Alarms**: Set threshold-based alerts for price movements
+- 💾 **Persistent Settings**: Your preferences are saved locally
+- 🎨 **Customizable Colors**: Personalize the interface appearance
+- 🖥️ **Desktop Native**: Built with Tauri for optimal performance
+
+## Architecture
+
+This is a **pnpm workspace monorepo** with two packages:
+
+### Backend
+- **Runtime**: Node.js 22+ with Fastify 5
+- **Database**: Redis for price storage and history
+- **Deployment**: Fly.io with auto-scaling
+- **Cron**: Fetches prices from blockchain.info every 5 minutes
+
+### Frontend
+- **Framework**: Vue 3 (Composition API) + TypeScript
+- **Desktop**: Tauri 2 for native capabilities
+- **State**: Pinia with automatic persistence
+- **Charts**: ApexCharts for visualization
+
+## Prerequisites
+
+- Node.js 22+
+- pnpm 9.0+
+- Redis (for backend development)
+- Rust & Tauri CLI (for frontend desktop app)
+
+## Quick Start
+
+### Install Dependencies
+
+```bash
+pnpm install
+```
+
+### Backend Development
+
+```bash
+# Start backend dev server (requires REDIS_URL env var)
+pnpm dev:backend
+
+# Or navigate to backend directory
+cd backend
+pnpm dev
+```
+
+The backend server runs on `http://localhost:3000`
+
+### Frontend Development
+
+```bash
+# Start frontend dev server
+pnpm dev:frontend
+
+# Or navigate to frontend directory
+cd frontend
+pnpm run dev        # Web dev server
+pnpm tauri dev      # Desktop app
+```
+
+### Build for Production
+
+```bash
+# Build backend
+pnpm build:backend
+
+# Build frontend
+pnpm build:frontend
+
+# Or build desktop app
+cd frontend && pnpm tauri build
+```
+
+## Environment Variables
+
+### Backend
+
+- `REDIS_URL`: Redis connection string (required)
+- `FLY_PROCESS_GROUP`: Process group identifier for Fly.io (`web` or `cron`)
+
+## API Endpoints
+
+### GET `/`
+
+Fetch historical BTC prices for a currency symbol.
+
+**Query Parameters:**
+- `symbol` (required): Currency code (e.g., `USD`, `EUR`, `GBP`)
+
+**Response:**
+```json
+[
+  {
+    "price": 45000.50,
+    "timestamp": "2025-01-07T12:00:00.000Z"
+  }
+]
+```
+
+Returns the last 100 price entries in reverse chronological order.
+
+## Testing
+
+```bash
+# Run all tests
+pnpm test
+
+# Backend tests only
+cd backend && pnpm test
+```
+
+## Project Structure
+
+```
+btcclock/
+├── backend/
+│   ├── src/
+│   │   ├── index.ts       # Fastify web server
+│   │   ├── crontab.ts     # Price fetcher
+│   │   └── init.ts        # Redis client
+│   ├── types/             # TypeScript definitions
+│   ├── Dockerfile         # Docker build config
+│   ├── fly.toml          # Fly.io deployment config
+│   └── package.json
+├── frontend/
+│   ├── src/
+│   │   ├── App.vue       # Main component
+│   │   ├── components/   # Vue components
+│   │   └── stores/       # Pinia stores
+│   ├── src-tauri/        # Tauri Rust backend
+│   └── package.json
+├── pnpm-workspace.yaml   # Workspace configuration
+└── package.json          # Root package with workspace scripts
+```
+
+## Deployment
+
+The backend is deployed to Fly.io with:
+
+- **Auto-scaling**: Scales to zero when idle
+- **Two process groups**:
+  - `web`: Fastify HTTP server
+  - `cron`: Supercronic for scheduled price fetches
+- **Redis**: Upstash Redis for data persistence
+
+Deploy with:
+```bash
+cd backend
+fly deploy
+```
+
+## Development Tips
+
+- Use `pnpm` for all package management (not npm or yarn)
+- Backend uses `tsx` for hot reloading during development
+- Frontend settings persist automatically via Tauri store
+- Always create feature branches (never commit to `main`)
+
+## License
+
+Private project
+
+## Tech Stack
+
+**Backend**: Node.js, Fastify, Redis, TypeScript, Vitest
+**Frontend**: Vue 3, Vite, Tauri, Pinia, ApexCharts
+**Tools**: pnpm workspaces, tsx, supercronic
+
+---
+
+Built with [Fastify](https://fastify.dev), [Vue](https://vuejs.org), and [Tauri](https://tauri.app)

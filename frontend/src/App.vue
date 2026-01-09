@@ -244,17 +244,19 @@ watch(
       />
     </svg>
     <main class="container">
-      <template v-if="btcPrice">
-        <h1 :style="headlineStyle">
-          Current BTC Price: {{ numberFormat(btcPrice) }}
-        </h1>
-        <small>
-          Last updated: {{ latestUpdate.toLocaleTimeString() }} (next update in {{ nextUpdateIn }}s)
-        </small>
-      </template>
-      <template v-else>
-        <h1>Loading...</h1>
-      </template>
+      <div class="header" data-tauri-drag-region>
+        <template v-if="btcPrice">
+          <h1 :style="headlineStyle">
+            Current BTC Price: {{ numberFormat(btcPrice) }}
+          </h1>
+          <small>
+            Last updated: {{ latestUpdate.toLocaleTimeString() }} (next update in {{ nextUpdateIn }}s)
+          </small>
+        </template>
+        <template v-else>
+          <h1>Loading...</h1>
+        </template>
+      </div>
 
       <apexchart
         :options="settings.chartOptions"
@@ -296,6 +298,10 @@ watch(
   position: relative;
   overflow: hidden;
   z-index: 1;
+}
+
+.header {
+  cursor: move;
 }
 
 .background {

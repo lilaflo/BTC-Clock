@@ -13,8 +13,8 @@
     "cron": "pnpm --filter @btcclock/backend cron"
   },
   "devDependencies": {
-    "concurrently": "^9.1.0",
-    "typescript": "^5.7.2"
+    "concurrently": "^9.2.1",
+    "typescript": "^5.9.3"
   },
   "engines": {
     "node": ">=20.0.0",

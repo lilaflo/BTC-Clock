@@ -24,7 +24,7 @@ This is a **pnpm workspace monorepo** with two scoped packages:
 ### Frontend (`@btcclock/frontend`)
 - **Framework**: Vue 3 (Composition API) + TypeScript
 - **Desktop**: Tauri 2 for native capabilities
-- **State**: Pinia with automatic persistence
+- **State**: Pinia with custom persistence plugin (auto-detects environment)
 - **Charts**: ApexCharts for visualization
 
 ## Prerequisites
@@ -183,7 +183,13 @@ btcclock/
 │   ├── src/
 │   │   ├── App.vue         # Main component
 │   │   ├── components/     # Vue components
-│   │   └── stores/         # Pinia stores
+│   │   └── stores/
+│   │       ├── settings.ts        # Settings store with persistence
+│   │       └── persistence/       # Custom persistence plugin
+│   │           ├── index.ts       # Plugin factory with auto-detection
+│   │           ├── tauri.ts       # Tauri storage adapter
+│   │           ├── session.ts     # Session storage adapter
+│   │           └── types.ts       # TypeScript interfaces
 │   ├── src-tauri/          # Tauri Rust backend
 │   └── package.json
 ├── pnpm-workspace.yaml     # Workspace configuration
@@ -255,7 +261,8 @@ Distributable apps are created in `frontend/src-tauri/target/release/`
 - Use `pnpm` for all package management (not npm or yarn)
 - Backend uses `tsx` for hot reloading during development
 - Production backend runs compiled JavaScript from `dist/`
-- Frontend settings persist automatically via Tauri store
+- Frontend settings persist automatically via custom plugin (Tauri Store in desktop, sessionStorage in browser)
+- The persistence plugin auto-detects the environment - no manual configuration needed
 - Always create feature branches (never commit to `main`)
 
 ## License

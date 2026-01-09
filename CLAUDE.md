@@ -83,9 +83,9 @@ vue-tsc --noEmit        # Type check without emitting
 
 **Tech Stack:**
 - Vue 3 Composition API with `<script setup>`
-- Pinia for state management (with Tauri persistence via `@tauri-store/pinia`)
+- Pinia for state management (with custom persistence plugin)
 - ApexCharts for price visualization
-- Tauri 1.5 for native capabilities
+- Tauri 2 for native capabilities
 
 **Key Components:**
 - `App.vue`: Main component managing price updates, alarms, and charts
@@ -94,8 +94,17 @@ vue-tsc --noEmit        # Type check without emitting
 
 **State Management:**
 - `stores/settings.ts`: Centralized settings (currency, locale, colors, alarms, chart options)
-  - Persisted to Tauri store automatically
+  - Persisted automatically via custom persistence plugin
   - Color constants defined outside store to prevent reactivity issues
+
+**Persistence System:**
+- `stores/persistence/`: Custom Pinia persistence plugin with environment auto-detection
+  - `index.ts`: Plugin factory with auto-detection logic
+  - `tauri.ts`: TauriStorageAdapter for desktop app (uses @tauri-apps/plugin-store)
+  - `session.ts`: SessionStorageAdapter for browser fallback
+  - `types.ts`: TypeScript interfaces for storage adapters
+  - Auto-selects appropriate storage backend based on environment (__TAURI__ detection)
+  - Stores use declarative `persist: { key: 'store-key' }` option to enable persistence
 
 **Rust Backend (Tauri):**
 - `main.rs`: Timer management system with `schedule_timer` and `cancel_timer` commands
@@ -125,6 +134,22 @@ Backend uses `src/` for TypeScript source files, compiled to `dist/` for product
 - `src/init.ts`: Redis client initialization
 
 ## Important Patterns
+
+### Persistence Plugin
+The custom persistence plugin (`stores/persistence/`) automatically detects the runtime environment:
+1. Tries Tauri first (checks for `__TAURI__` global) - uses @tauri-apps/plugin-store
+2. Falls back to sessionStorage for browser environment
+3. Falls back to no-op adapter if no storage available
+
+To enable persistence for a Pinia store:
+```typescript
+export const useMyStore = defineStore('myStore', {
+  state: () => ({ ... }),
+  persist: {
+    key: 'my-store-key'  // Optional, defaults to pinia-{storeId}
+  }
+});
+```
 
 ### Color Management
 Colors are defined as constants (`DEFAULT_COLORS`) outside the Pinia store to avoid Vue reactivity issues. Use `setColor()` action to update colors.

@@ -3,7 +3,7 @@ import { formatPrice } from "../helpers/Price";
 import { ref } from "vue";
 
 // Move constants outside the store
-const DEFAULT_UPDATE_INTERVAL = 5000;
+const DEFAULT_UPDATE_INTERVAL = 1; // Update interval in minutes
 const DEFAULT_ALARM_PRICE_ABOVE = 999999999999;
 const DEFAULT_ALARM_PRICE_BELOW = 0;
 
@@ -115,5 +115,10 @@ export const useSettingsStore = defineStore("settings", {
         },
       };
     },
+  },
+
+  // Enable persistence with custom plugin
+  persist: {
+    key: "btc-clock-settings",
   },
 });

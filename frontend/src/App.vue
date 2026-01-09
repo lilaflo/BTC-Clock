@@ -1,45 +1,13 @@
 <script setup lang="ts">
-import { ref, onMounted, watch, onUnmounted, reactive } from "vue";
+import { ref, onMounted, watch, onUnmounted } from "vue";
 import { get_current_btc_price as fetchBtcPrice } from "./BtcPriceFetcher";
 import Settings from "./components/Settings.vue";
 import { appWindow } from "@tauri-apps/api/window";
 import { invoke } from "@tauri-apps/api/tauri";
+import { useSettingsStore } from "./stores/settings";
 
-// Settings state
-const settings = reactive({
-  updateInterval: 1,
-  currencyCode: "USD",
-  colors: {
-    good: "#00ff00",
-    bad: "#ff0000",
-    neutral: "#ffffff",
-  },
-  enable: {
-    alarmSoundAbove: false,
-    alarmSoundBelow: false,
-  },
-  alarmPriceAbove: 0,
-  alarmPriceBelow: 0,
-  alarmSoundAbove: "default",
-  alarmSoundBelow: "default",
-  alarmSounds: {
-    default: "alarm.mp3",
-  },
-  locale: "en-US",
-  chartOptions: {
-    chart: {
-      type: "line",
-      animations: {
-        enabled: false,
-      },
-    },
-    stroke: {
-      curve: "smooth",
-      width: 2,
-    },
-    colors: ["#00ff00"],
-  },
-});
+// Use Pinia store for settings (with automatic persistence)
+const settings = useSettingsStore();
 
 const showSettings = ref(false);
 const currentAudio = ref<HTMLAudioElement | null>(null);

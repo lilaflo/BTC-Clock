@@ -240,6 +240,8 @@ Distributable apps are created in `frontend/src-tauri/target/release/`
 
 ### Production Deployment
 - **Dockerfile**: Production image (Node.js Alpine, compiled JS)
+- **entrypoint.sh**: Starts both web server and cron job in single container
+- **API URL**: `https://btcapi.code-nexus.co`
 - Deploy to your container platform of choice
 
 **Key Difference**: Docker Compose is NOT used in production. Use the standard Dockerfile for deployment.
@@ -249,6 +251,7 @@ Distributable apps are created in `frontend/src-tauri/target/release/`
 - Use `pnpm` for all package management (not npm or yarn)
 - Backend uses `tsx` for hot reloading during development
 - Production backend runs compiled JavaScript from `dist/`
+- Redis client auto-connects in `src/init.ts` - never call `redis.connect()` again
 - Frontend settings persist automatically via custom plugin (Tauri Store in desktop, sessionStorage in browser)
 - The persistence plugin auto-detects the environment - no manual configuration needed
 - Always create feature branches (never commit to `main`)

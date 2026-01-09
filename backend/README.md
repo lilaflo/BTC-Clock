@@ -148,7 +148,7 @@ backend/
 ├── src/
 │   ├── index.ts         # Fastify web server
 │   ├── crontab.ts       # Price fetcher script
-│   ├── init.ts          # Redis client initialization
+│   ├── init.ts          # Redis client initialization (auto-connects)
 │   ├── index.test.ts    # API endpoint tests
 │   └── utils.test.ts    # Utility function tests
 ├── types/
@@ -163,6 +163,8 @@ backend/
 ├── crontab             # Supercronic schedule
 └── package.json
 ```
+
+**Important**: `src/init.ts` automatically connects to Redis when imported. Do NOT call `redis.connect()` again in other files to avoid "Socket already opened" errors.
 
 ## Redis Data Structure
 

@@ -131,7 +131,9 @@ Located in `backend/types/` and `frontend/types/`:
 Backend uses `src/` for TypeScript source files, compiled to `dist/` for production:
 - `src/index.ts`: Fastify web server
 - `src/crontab.ts`: Price fetcher cron job
-- `src/init.ts`: Redis client initialization
+- `src/init.ts`: Redis client initialization (auto-connects on import)
+
+**Important**: Redis client connects automatically when `init.ts` is imported. Do NOT call `redis.connect()` again in consuming files to avoid "Socket already opened" errors.
 
 ## Important Patterns
 

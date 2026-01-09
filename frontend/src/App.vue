@@ -2,8 +2,7 @@
 import { ref, onMounted, watch, onUnmounted } from "vue";
 import { get_current_btc_price as fetchBtcPrice } from "./BtcPriceFetcher";
 import Settings from "./components/Settings.vue";
-import { appWindow } from "@tauri-apps/api/window";
-import { invoke } from "@tauri-apps/api/tauri";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useSettingsStore } from "./stores/settings";
 
 // Use Pinia store for settings (with automatic persistence)
@@ -179,16 +178,15 @@ onMounted(async () => {
   await scheduleNextUpdate();
 
   // Set up window focus listener
-  const unlisten = await appWindow.onFocusChanged(
-    (event: { payload: boolean }) => {
-      isWindowFocused.value = event.payload;
-      if (event.payload) {
-        // When window regains focus, immediately update prices and reschedule
-        updatePrices();
-        scheduleNextUpdate();
-      }
+  const appWindow = getCurrentWindow();
+  const unlisten = await appWindow.onFocusChanged(({ payload: focused }) => {
+    isWindowFocused.value = focused;
+    if (focused) {
+      // When window regains focus, immediately update prices and reschedule
+      updatePrices();
+      scheduleNextUpdate();
     }
-  );
+  });
 
   // Set upper alarm to 500 above current price in steps of 500
   if (settings.enable.alarmSoundAbove) {

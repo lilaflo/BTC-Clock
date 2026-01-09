@@ -14,33 +14,67 @@ const currentAudio = ref<HTMLAudioElement | null>(null);
 const btcPrice = ref<number>(0);
 const latestUpdate = ref<Date>(new Date());
 const isWindowFocused = ref(true);
-const timerId = ref<number | null>(null);
+const nextUpdateIn = ref<number>(0);
+const nextUpdateTime = ref<number>(0);
+let countdownInterval: number | null = null;
 
 const calculateNextUpdate = () => {
   const now = new Date();
   const minutes = now.getMinutes();
-  const nextMinutes =
-    Math.ceil(minutes / settings.updateInterval) * settings.updateInterval;
+  const seconds = now.getSeconds();
+
+  // Calculate next 5-minute interval (backend pulls at :00, :05, :10, :15, :20, :25, :30, :35, :40, :45, :50, :55)
+  let nextMinutes = Math.ceil(minutes / 5) * 5;
+
+  // If we're exactly at a boundary or past second 30, move to next interval
+  if (nextMinutes === minutes && seconds >= 30) {
+    nextMinutes += 5;
+  }
+
   const next = new Date(now);
   next.setMinutes(nextMinutes);
-  next.setSeconds(1);
+  next.setSeconds(30); // Fetch 30 seconds after backend pulls
   next.setMilliseconds(0);
-  return next.getTime() - now.getTime();
+
+  // If next update is in the past, add one interval
+  let delay = next.getTime() - now.getTime();
+  if (delay <= 0) {
+    next.setMinutes(next.getMinutes() + 5);
+    delay = next.getTime() - now.getTime();
+  }
+
+  return delay;
+};
+
+const startCountdown = () => {
+  if (countdownInterval) {
+    clearInterval(countdownInterval);
+  }
+
+  const updateCountdown = async () => {
+    const now = Date.now();
+    const remaining = nextUpdateTime.value - now;
+    const seconds = Math.max(0, Math.ceil(remaining / 1000));
+    nextUpdateIn.value = seconds;
+    console.debug('Countdown updated:', nextUpdateIn.value, 'seconds until pull');
+
+    // Trigger update when countdown reaches 0
+    if (seconds === 0 && remaining <= 0) {
+      console.debug('Countdown reached 0, pulling from backend');
+      await updatePrices();
+      await scheduleNextUpdate();
+    }
+  };
+
+  updateCountdown();
+  countdownInterval = setInterval(updateCountdown, 1000) as unknown as number;
 };
 
 const scheduleNextUpdate = async () => {
-  if (timerId.value) {
-    await invoke("cancel_timer", { id: timerId.value });
-  }
-
   const delay = calculateNextUpdate();
-  timerId.value = await invoke<number>("schedule_timer", {
-    delay: delay,
-    callback: async () => {
-      await updatePrices();
-      scheduleNextUpdate();
-    },
-  });
+  nextUpdateTime.value = Date.now() + delay;
+  console.debug('Scheduling next pull in', delay, 'ms', 'at', new Date(nextUpdateTime.value).toLocaleTimeString());
+  startCountdown();
 };
 
 const numberFormat = (price: number) => {
@@ -169,8 +203,8 @@ onMounted(async () => {
   // Clean up the listener and timer when component is unmounted
   onUnmounted(async () => {
     unlisten();
-    if (timerId.value) {
-      await invoke("cancel_timer", { id: timerId.value });
+    if (countdownInterval) {
+      clearInterval(countdownInterval);
     }
     if (currentAudio.value) {
       currentAudio.value.pause();
@@ -216,7 +250,9 @@ watch(
         <h1 :style="headlineStyle">
           Current BTC Price: {{ numberFormat(btcPrice) }}
         </h1>
-        <small>Last updated: {{ latestUpdate.toLocaleTimeString() }}</small>
+        <small>
+          Last updated: {{ latestUpdate.toLocaleTimeString() }} (next update in {{ nextUpdateIn }}s)
+        </small>
       </template>
       <template v-else>
         <h1>Loading...</h1>

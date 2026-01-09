@@ -12,9 +12,8 @@ await fastify.register(cors, {
   methods: ['GET', 'OPTIONS']
 });
 
-// Connect to Redis
-await redis.connect();
-fastify.log.info('Web server connected to Redis');
+// Redis is already connected via init.ts
+fastify.log.info('Web server ready with Redis connection');
 
 // Health check endpoint
 fastify.get('/favicon.ico', async (_request, reply) => {
@@ -30,11 +29,6 @@ fastify.get('/', async (request, reply) => {
   }
 
   try {
-    if (!redis.isOpen) {
-      fastify.log.warn('Redis connection lost, attempting to reconnect...');
-      await redis.connect();
-    }
-
     // Get historical prices
     const prices = await redis.zRange(`history:${symbol}`, 0, 99, {
       REV: true, // Get in reverse order (newest first)

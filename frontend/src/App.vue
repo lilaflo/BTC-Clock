@@ -5,6 +5,8 @@ import Settings from "./components/Settings.vue";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useSettingsStore } from "./stores/settings";
 
+const appWindow = getCurrentWindow();
+
 // Use Pinia store for settings (with automatic persistence)
 const settings = useSettingsStore();
 
@@ -74,6 +76,10 @@ const scheduleNextUpdate = async () => {
   nextUpdateTime.value = Date.now() + delay;
   console.debug('Scheduling next pull in', delay, 'ms', 'at', new Date(nextUpdateTime.value).toLocaleTimeString());
   startCountdown();
+};
+
+const startDragging = async () => {
+  await appWindow.startDragging();
 };
 
 const numberFormat = (price: number) => {
@@ -178,7 +184,6 @@ onMounted(async () => {
   await scheduleNextUpdate();
 
   // Set up window focus listener
-  const appWindow = getCurrentWindow();
   const unlisten = await appWindow.onFocusChanged(({ payload: focused }) => {
     isWindowFocused.value = focused;
     if (focused) {
@@ -244,7 +249,7 @@ watch(
       />
     </svg>
     <main class="container">
-      <div class="header" data-tauri-drag-region>
+      <div class="header" @mousedown="startDragging">
         <template v-if="btcPrice">
           <h1 :style="headlineStyle">
             Current BTC Price: {{ numberFormat(btcPrice) }}

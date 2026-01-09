@@ -24,7 +24,7 @@
     "windows": [
       {
         "fullscreen": false,
-        "resizable": true,
+        "resizable": false,
         "decorations": false,
         "title": "BTC Clock",
         "width": 720,

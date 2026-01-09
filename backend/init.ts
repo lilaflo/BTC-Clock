@@ -27,9 +27,7 @@ client.on("end", () => {
   console.log("Redis Client Connection Ended");
 });
 
-// Don't connect here for the web process, let the process handle it
-if (process.env.FLY_PROCESS_GROUP === "cron") {
-  await client.connect();
-}
+// Connect to Redis
+await client.connect();
 
 export default client;

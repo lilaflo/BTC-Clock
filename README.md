@@ -18,7 +18,6 @@ This is a **pnpm workspace monorepo** with two scoped packages:
 ### Backend (`@btcclock/backend`)
 - **Runtime**: Node.js 22+ with Fastify 5
 - **Database**: Redis for price storage and history
-- **Deployment**: Fly.io with auto-scaling
 - **Cron**: Fetches prices from blockchain.info every 5 minutes
 
 ### Frontend (`@btcclock/frontend`)
@@ -34,7 +33,7 @@ This is a **pnpm workspace monorepo** with two scoped packages:
 - **pnpm 9.0+** - Package manager
 - **Rust & Tauri CLI** - For desktop app builds (optional)
 
-**Note**: Docker Compose is for local development only. Production deployment to Fly.io uses the standard Dockerfile.
+**Note**: Docker Compose is for local development only. Production deployment uses the standard Dockerfile.
 
 ## Quick Start
 
@@ -110,7 +109,6 @@ From the root directory:
 - `REDIS_URL`: Redis connection string (required)
   - With Docker Compose: `redis://redis:6379` (default)
   - Without Docker: `redis://localhost:6379`
-- `FLY_PROCESS_GROUP`: Process group identifier for Fly.io (`web` or `cron`)
 
 See `backend/.env.example` for a complete template.
 
@@ -123,7 +121,7 @@ The frontend uses Vite's built-in `.env` file support to configure the backend U
   - Used automatically when running `pnpm dev` or `pnpm run dev`
 
 - **Production** (`.env.production`):
-  - `VITE_BACKEND_URL=https://btc-clock.fly.dev` - Connects to Fly.io backend
+  - `VITE_BACKEND_URL=https://btcapi.code-nexus.co` - Connects to production backend
   - Used automatically when running `pnpm build` or `pnpm tauri build`
 
 - **Template** (`.env.example`):
@@ -176,8 +174,7 @@ btcclock/
 │   ├── Dockerfile.dev       # LOCAL DEV ONLY: Dev image with hot reload
 │   ├── crontab.dev          # LOCAL DEV ONLY: Development cron schedule
 │   ├── crontab              # PRODUCTION: Production cron schedule
-│   ├── Dockerfile           # PRODUCTION: Fly.io deployment image
-│   ├── fly.toml            # PRODUCTION: Fly.io deployment config
+│   ├── Dockerfile           # PRODUCTION: Deployment image
 │   └── package.json
 ├── frontend/
 │   ├── src/
@@ -198,36 +195,21 @@ btcclock/
 
 ## Deployment
 
-### Backend Deployment (Fly.io)
+### Backend Deployment
 
-The backend deploys to Fly.io using the **production `Dockerfile`** (not docker-compose):
-
-**Architecture:**
-- **Auto-scaling**: Scales to zero when idle, auto-start on requests
-- **Two process groups**:
-  - `web`: Fastify HTTP server (Node.js + compiled TypeScript)
-  - `cron`: Supercronic for scheduled price fetches every 5 minutes
-- **Database**: Upstash Redis for price data and history
-- **Region**: Configurable via fly.toml (default: Singapore)
+The backend can be deployed using the **production `Dockerfile`** (not docker-compose):
 
 **Deployment Process:**
 ```bash
 cd backend
 pnpm build          # Compile TypeScript to dist/
-fly deploy          # Deploy to Fly.io
+# Deploy to your container platform of choice
 ```
 
 **Important**:
 - ✅ Uses production `Dockerfile` (Node.js Alpine, compiled JS)
 - ❌ Does NOT use `docker-compose.yml` (local dev only)
 - ❌ Does NOT use `Dockerfile.dev` (local dev only)
-
-**Monitoring:**
-```bash
-fly logs            # View live logs
-fly status          # Check deployment status
-fly ssh console     # SSH into running instance
-```
 
 ### Frontend Deployment
 
@@ -250,11 +232,10 @@ Distributable apps are created in `frontend/src-tauri/target/release/`
 - Cron fetches prices immediately on startup, then every 5 minutes
 
 ### Production Deployment
-- **Dockerfile**: Production image for Fly.io (Node.js Alpine, compiled JS)
-- **fly.toml**: Fly.io deployment configuration
-- **fly deploy**: Deploy to production
+- **Dockerfile**: Production image (Node.js Alpine, compiled JS)
+- Deploy to your container platform of choice
 
-**Key Difference**: Docker Compose is NOT used in production. Fly.io uses the standard Dockerfile directly.
+**Key Difference**: Docker Compose is NOT used in production. Use the standard Dockerfile for deployment.
 
 ## Development Tips
 

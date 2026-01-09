@@ -6,7 +6,7 @@ import type { CurrencyData } from "../types/CurrencyData";
 
 type BtcReturn = [Date, number];
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'https://btc-clock.fly.dev';
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'https://btcapi.code-nexus.co';
 
 export async function get_current_btc_price(
   currencyCode: string

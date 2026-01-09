@@ -2,8 +2,6 @@
 
 Node.js + Fastify backend service for the BTC Clock application. Fetches and stores Bitcoin prices from blockchain.info.
 
-> **Note**: This README covers **local development only**. For production deployment to Fly.io, see the main [project README](../README.md#deployment).
-
 ## Features
 
 - Fastify web server with CORS support
@@ -142,7 +140,6 @@ Returns 204 No Content (prevents favicon requests from logging).
 |----------|-------------|---------|
 | `REDIS_URL` | Redis connection string | `redis://localhost:6379` |
 | `NODE_ENV` | Node environment | `development` |
-| `FLY_PROCESS_GROUP` | Fly.io process group (web/cron) | - |
 
 ## Project Structure
 
@@ -162,7 +159,6 @@ backend/
 ├── docker-compose.yml   # Docker Compose for development
 ├── Dockerfile           # Production Docker image
 ├── Dockerfile.dev       # Development Docker image
-├── fly.toml            # Fly.io deployment config
 ├── crontab             # Supercronic schedule
 └── package.json
 ```
@@ -250,37 +246,22 @@ ls dist/
 NODE_ENV=production pnpm start
 ```
 
-## Deployment (Production)
+## Production Build
 
-The backend deploys to Fly.io using the **production `Dockerfile`** (not docker-compose).
+Build for production deployment:
 
-**Important**:
-- ✅ Production uses `Dockerfile` (Node.js Alpine, compiled JS from `dist/`)
-- ❌ Does NOT use `docker-compose.yml` (local development only)
-- ❌ Does NOT use `Dockerfile.dev` (local development only)
-
-**Deploy to Fly.io:**
 ```bash
 # Build TypeScript first
 pnpm build
 
-# Deploy to production
-fly deploy
-
-# Monitor deployment
-fly logs
-fly status
-
-# SSH into production instance
-fly ssh console
+# The dist/ folder contains compiled JavaScript ready for deployment
 ```
 
-**Architecture on Fly.io:**
-- Two process groups: `web` (Fastify) and `cron` (supercronic)
-- Auto-scaling: Scales to zero when idle
-- Uses Upstash Redis (via `REDIS_URL` environment variable)
-
-See main [project README](../README.md#deployment) for full deployment instructions.
+**Production deployment:**
+- Uses `Dockerfile` (Node.js Alpine, compiled JS from `dist/`)
+- Does NOT use `docker-compose.yml` (local development only)
+- Does NOT use `Dockerfile.dev` (local development only)
+- Requires Redis connection via `REDIS_URL` environment variable
 
 ## Troubleshooting
 

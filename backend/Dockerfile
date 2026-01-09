@@ -9,8 +9,6 @@ ARG SUPERCRONIC_SHA1SUM=cd48d45c4b10f3f0bfdd3a57d054cd05ac96812b
 
 FROM node:${NODE_VERSION}-alpine AS base
 
-LABEL fly_launch_runtime="Node.js"
-
 # Install pnpm globally
 RUN npm install -g pnpm@${PNPM_VERSION}
 
@@ -61,11 +59,7 @@ COPY --from=build /app/package.json /app/package.json
 COPY --from=build /app/crontab /app/crontab
 COPY --from=build /usr/local/bin/supercronic /usr/local/bin/supercronic
 
-# Create entrypoint script
-RUN echo '#!/bin/sh\nif [ "$FLY_PROCESS_GROUP" = "cron" ]; then\n  cd /app && supercronic /app/crontab\nelse\n  cd /app && node dist/index.js\nfi' > /app/entrypoint.sh && \
-    chmod +x /app/entrypoint.sh
-
 # Start the server by default, this can be overwritten at runtime
 EXPOSE 3000
 
-ENTRYPOINT ["/app/entrypoint.sh"]
+CMD ["node", "dist/index.js"]

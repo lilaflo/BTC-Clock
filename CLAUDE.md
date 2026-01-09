@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 BTC Clock is a desktop application for tracking Bitcoin prices across multiple currencies. It consists of:
 
 - **Frontend**: Tauri-based desktop app (Vue 3 + TypeScript)
-- **Backend**: Node.js/Fastify web server with Redis storage, deployed on Fly.io
+- **Backend**: Node.js/Fastify web server with Redis storage
 
 The backend fetches BTC prices from blockchain.info every 5 minutes via cron job and serves historical price data via HTTP API. The frontend displays real-time prices with charts and configurable alarms.
 
@@ -54,7 +54,7 @@ vue-tsc --noEmit        # Type check without emitting
 
 **Environment Variables**: Frontend uses Vite's built-in `.env` file support:
 - `.env.development`: Development settings (connects to `http://localhost:3000`)
-- `.env.production`: Production settings (connects to `https://btc-clock.fly.dev`)
+- `.env.production`: Production settings (connects to `https://btcapi.code-nexus.co`)
 - `.env.example`: Template for developers
 
 ### Git Workflow
@@ -115,7 +115,7 @@ vue-tsc --noEmit        # Type check without emitting
 **Price Fetching:**
 - Backend URL configured via `VITE_BACKEND_URL` environment variable
   - Development (`.env.development`): `http://localhost:3000`
-  - Production (`.env.production`): `https://btc-clock.fly.dev`
+  - Production (`.env.production`): `https://btcapi.code-nexus.co`
 - Vite automatically loads the appropriate `.env` file based on mode
 - Updates synchronized to minute boundaries based on `updateInterval` setting
 - Re-fetches on window focus regain
@@ -172,16 +172,12 @@ Backend maintains sorted sets with timestamp-based scores, automatically trimmin
 - Run with `pnpm dev` from root directory
 - Cron job runs immediately on startup, then every 5 minutes
 
-### Production (Fly.io)
+### Production
 - **Dockerfile**: Production image (Node.js Alpine, compiled JS) - PRODUCTION ONLY
-- **fly.toml**: Fly.io deployment configuration
-- Auto-scaling (min 0 machines, auto-stop/start)
-- Two process groups: `web` (Fastify) and `cron` (supercronic)
 - Redis connection via `REDIS_URL` environment variable
-- Process detection via `FLY_PROCESS_GROUP` env var
-- Deploy with: `cd backend && fly deploy`
+- Deploy to your container platform of choice
 
-**Important**: Docker Compose is NOT used in production. Fly.io builds and deploys using the standard Dockerfile.
+**Important**: Docker Compose is NOT used in production. Use the standard Dockerfile for deployment.
 
 ## Testing
 

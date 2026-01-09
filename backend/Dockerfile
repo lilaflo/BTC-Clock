@@ -57,9 +57,13 @@ COPY --from=build /app/dist /app/dist
 COPY --from=build /app/node_modules /app/node_modules
 COPY --from=build /app/package.json /app/package.json
 COPY --from=build /app/crontab /app/crontab
+COPY --from=build /app/entrypoint.sh /app/entrypoint.sh
 COPY --from=build /usr/local/bin/supercronic /usr/local/bin/supercronic
+
+# Make entrypoint script executable
+RUN chmod +x /app/entrypoint.sh
 
 # Start the server by default, this can be overwritten at runtime
 EXPOSE 3000
 
-CMD ["node", "dist/index.js"]
+CMD ["/app/entrypoint.sh"]

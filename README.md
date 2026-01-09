@@ -175,6 +175,7 @@ btcclock/
 │   ├── crontab.dev          # LOCAL DEV ONLY: Development cron schedule
 │   ├── crontab              # PRODUCTION: Production cron schedule
 │   ├── Dockerfile           # PRODUCTION: Deployment image
+│   ├── entrypoint.sh        # PRODUCTION: Entrypoint (runs web + cron)
 │   └── package.json
 ├── frontend/
 │   ├── src/
@@ -206,8 +207,14 @@ pnpm build          # Compile TypeScript to dist/
 # Deploy to your container platform of choice
 ```
 
+**Architecture:**
+- Single container runs both web server and cron job
+- Cron job fetches prices every 5 minutes via supercronic
+- Web server handles HTTP API requests
+
 **Important**:
 - ✅ Uses production `Dockerfile` (Node.js Alpine, compiled JS)
+- ✅ Single container runs both processes (web + cron)
 - ❌ Does NOT use `docker-compose.yml` (local dev only)
 - ❌ Does NOT use `Dockerfile.dev` (local dev only)
 

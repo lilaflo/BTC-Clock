@@ -159,6 +159,7 @@ backend/
 ├── docker-compose.yml   # Docker Compose for development
 ├── Dockerfile           # Production Docker image
 ├── Dockerfile.dev       # Development Docker image
+├── entrypoint.sh        # Production entrypoint (runs web + cron)
 ├── crontab             # Supercronic schedule
 └── package.json
 ```
@@ -259,6 +260,8 @@ pnpm build
 
 **Production deployment:**
 - Uses `Dockerfile` (Node.js Alpine, compiled JS from `dist/`)
+- Single container runs both web server and cron job via `entrypoint.sh`
+- Cron job runs every 5 minutes using supercronic
 - Does NOT use `docker-compose.yml` (local development only)
 - Does NOT use `Dockerfile.dev` (local development only)
 - Requires Redis connection via `REDIS_URL` environment variable

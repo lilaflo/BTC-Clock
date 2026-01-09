@@ -71,8 +71,8 @@ vue-tsc --noEmit        # Type check without emitting
 - `history:{SYMBOL}` (sorted set): Historical prices (last 1000 entries), scored by timestamp
 
 **Processes:**
-- `web` process: Fastify HTTP server (`src/index.ts`) serving price data via `/` endpoint with `?symbol=` query param
-- `cron` process: Price fetcher (`src/crontab.ts`) runs every 5 minutes via supercronic
+- Fastify HTTP server (`src/index.ts`) serving price data via `/` endpoint with `?symbol=` query param
+- Price fetcher cron job (`src/crontab.ts`) runs every 5 minutes via supercronic in the same container
 
 **API Response Format:**
 ```typescript
@@ -174,10 +174,11 @@ Backend maintains sorted sets with timestamp-based scores, automatically trimmin
 
 ### Production
 - **Dockerfile**: Production image (Node.js Alpine, compiled JS) - PRODUCTION ONLY
+- **entrypoint.sh**: Starts both web server and cron job in single container
 - Redis connection via `REDIS_URL` environment variable
 - Deploy to your container platform of choice
 
-**Important**: Docker Compose is NOT used in production. Use the standard Dockerfile for deployment.
+**Important**: Docker Compose is NOT used in production. Use the standard Dockerfile for deployment. The production container runs both the web server and cron job together.
 
 ## Testing
 

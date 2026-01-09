@@ -9,7 +9,7 @@ BTC Clock is a desktop application for tracking Bitcoin prices across multiple c
 - **Frontend**: Tauri-based desktop app (Vue 3 + TypeScript)
 - **Backend**: Node.js/Fastify web server with Redis storage
 
-The backend fetches BTC prices from blockchain.info every 5 minutes via cron job and serves historical price data via HTTP API. The frontend displays real-time prices with charts and configurable alarms.
+The backend fetches BTC prices from blockchain.info every 5 minutes and stores the last 100 entries per currency in Redis. The HTTP API serves price history for requested currencies. The frontend displays real-time prices with charts and configurable alarms.
 
 **Monorepo Structure**: This is a pnpm workspace monorepo with two scoped packages:
 - `@btcclock/backend` - Node.js/Fastify backend
@@ -67,17 +67,24 @@ vue-tsc --noEmit        # Type check without emitting
 ### Backend Architecture
 
 **Redis Data Structure:**
-- `price:{SYMBOL}` (hash): Latest price and timestamp for each currency
-- `history:{SYMBOL}` (sorted set): Historical prices (last 1000 entries), scored by timestamp
+- `history:{SYMBOL}` (sorted set): Last 100 prices per currency, scored by timestamp
 
 **Processes:**
-- Fastify HTTP server (`src/index.ts`) serving price data via `/` endpoint with `?symbol=` query param
-- Price fetcher cron job (`src/crontab.ts`) runs every 5 minutes via supercronic in the same container
+- Fastify HTTP server (`src/index.ts`) serving price history via `GET /?symbol={SYMBOL}`
+- Price fetcher cron job (`src/crontab.ts`) runs every 5 minutes via supercronic
+
+**API Endpoint:**
+- `GET /?symbol=USD` - Returns last 100 prices for specified currency in reverse chronological order
 
 **API Response Format:**
 ```typescript
 [{ price: number, timestamp: string }, ...]
 ```
+
+**Simplifications from previous version:**
+- Removed separate `price:{SYMBOL}` hash (history sorted set is sufficient)
+- Reduced history from 1000 to 100 entries per currency
+- Simplified error handling and logging
 
 ### Frontend Architecture
 
@@ -163,7 +170,7 @@ The frontend uses Tauri's Rust-based timer system instead of JavaScript `setInte
 Alarms trigger only on threshold crossings (price moving from below to above, or above to below). Prevents repeated alarm firing.
 
 ### Price History
-Backend maintains sorted sets with timestamp-based scores, automatically trimming to last 1000 entries per currency symbol.
+Backend maintains sorted sets `history:{SYMBOL}` with timestamp-based scores, automatically trimming to last 100 entries per currency.
 
 ## Deployment
 

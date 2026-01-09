@@ -1,12 +1,12 @@
 # BTC Clock Backend
 
-Node.js + Fastify backend service for the BTC Clock application. Fetches and stores Bitcoin prices from blockchain.info.
+Node.js + Fastify backend service for the BTC Clock application. Fetches and stores BTC prices across multiple currencies from blockchain.info.
 
 ## Features
 
 - Fastify web server with CORS support
-- Redis for price data storage and history
-- Cron job for fetching prices every 5 minutes
+- Redis for price history storage (last 100 entries per currency)
+- Cron job fetching prices for all currencies every 5 minutes
 - TypeScript with hot reloading (tsx)
 - Unit tests with Vitest
 
@@ -102,9 +102,9 @@ pnpm cron             # Fetch prices manually
 
 ## API Endpoints
 
-### GET `/`
+### GET `/?symbol={CURRENCY}`
 
-Fetch historical BTC prices for a currency.
+Fetch historical BTC prices for a specified currency.
 
 **Query Parameters:**
 - `symbol` (required): Currency code (USD, EUR, GBP, etc.)
@@ -113,26 +113,23 @@ Fetch historical BTC prices for a currency.
 ```json
 [
   {
-    "price": 45000.50,
-    "timestamp": "2025-01-07T12:00:00.000Z"
+    "price": 90440.25,
+    "timestamp": "2026-01-09T21:31:54.356Z"
   },
   {
-    "price": 44500.25,
-    "timestamp": "2025-01-07T11:55:00.000Z"
+    "price": 90435.59,
+    "timestamp": "2026-01-09T21:31:37.614Z"
   }
 ]
 ```
 
-Returns up to 100 most recent prices in descending order.
+Returns up to 100 most recent prices in reverse chronological order (newest first).
 
 **Example:**
 ```bash
 curl "http://localhost:3000/?symbol=USD"
+curl "http://localhost:3000/?symbol=EUR"
 ```
-
-### GET `/favicon.ico`
-
-Returns 204 No Content (prevents favicon requests from logging).
 
 ## Environment Variables
 
@@ -170,22 +167,22 @@ backend/
 
 ### Keys
 
-- `price:{SYMBOL}` (hash): Latest price and timestamp
-  - Fields: `price`, `timestamp`
-
-- `history:{SYMBOL}` (sorted set): Historical prices
+- `history:{SYMBOL}` (sorted set): Historical prices per currency
   - Score: Unix timestamp (milliseconds)
   - Value: JSON string `{"price": number, "timestamp": string}`
-  - Automatically trimmed to last 1000 entries
+  - Automatically trimmed to last 100 entries
 
 ### Example
 
 ```bash
-# Get latest USD price
-redis-cli HGETALL price:USD
-
 # Get 5 most recent USD prices
 redis-cli ZREVRANGE history:USD 0 4
+
+# Get 5 most recent EUR prices
+redis-cli ZREVRANGE history:EUR 0 4
+
+# Count entries for USD
+redis-cli ZCARD history:USD
 ```
 
 ## Development Tips

@@ -4,7 +4,7 @@ A desktop application for tracking Bitcoin prices across multiple currencies wit
 
 ## Features
 
-- 📊 **Real-time Price Tracking**: Monitor BTC prices in multiple fiat currencies
+- 📊 **Real-time Price Tracking**: Monitor BTC prices in your preferred currency
 - 📈 **Historical Charts**: Visualize price trends with interactive ApexCharts
 - ⏰ **Price Alarms**: Set threshold-based alerts for price movements
 - 💾 **Persistent Settings**: Your preferences are saved locally
@@ -131,24 +131,33 @@ The frontend uses Vite's built-in `.env` file support to configure the backend U
 
 ## API Endpoints
 
-### GET `/`
+### GET `/?symbol={CURRENCY}`
 
-Fetch historical BTC prices for a currency symbol.
+Fetch BTC price history for a specified currency.
 
 **Query Parameters:**
 - `symbol` (required): Currency code (e.g., `USD`, `EUR`, `GBP`)
+
+**Example:**
+```bash
+curl "https://btcapi.code-nexus.co/?symbol=USD"
+```
 
 **Response:**
 ```json
 [
   {
-    "price": 45000.50,
-    "timestamp": "2025-01-07T12:00:00.000Z"
+    "price": 90440.25,
+    "timestamp": "2026-01-09T21:29:37.834Z"
+  },
+  {
+    "price": 90361.99,
+    "timestamp": "2026-01-09T21:29:02.823Z"
   }
 ]
 ```
 
-Returns the last 100 price entries in reverse chronological order.
+Returns the last 100 prices in reverse chronological order (newest first).
 
 ## Testing
 

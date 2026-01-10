@@ -16,7 +16,7 @@ A desktop application for tracking Bitcoin prices across multiple currencies wit
 This is a **pnpm workspace monorepo** with two scoped packages:
 
 ### Backend (`@btcclock/backend`)
-- **Runtime**: Node.js 22+ with Fastify 5
+- **Runtime**: Node.js 24+ with Fastify 5
 - **Database**: Redis for price storage and history
 - **Cron**: Fetches prices from blockchain.info every 5 minutes
 
@@ -29,7 +29,7 @@ This is a **pnpm workspace monorepo** with two scoped packages:
 ## Prerequisites
 
 - **Docker & Docker Compose** - For local backend development
-- **Node.js 22+** - For frontend development
+- **Node.js 24+** - For frontend development
 - **pnpm 9.0+** - Package manager
 - **Rust & Tauri CLI** - For desktop app builds (optional)
 

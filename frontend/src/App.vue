@@ -4,6 +4,7 @@ import { get_current_btc_price as fetchBtcPrice } from "./BtcPriceFetcher";
 import Settings from "./components/Settings.vue";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useSettingsStore } from "./stores/settings";
+import { enableModernWindowStyle } from "@cloudworxx/tauri-plugin-mac-rounded-corners";
 
 const appWindow = getCurrentWindow();
 
@@ -180,6 +181,9 @@ const updatePrices = async () => {
 };
 
 onMounted(async () => {
+  // Enable native macOS rounded corners
+  await enableModernWindowStyle({ cornerRadius: 24 });
+
   await updatePrices();
   await scheduleNextUpdate();
 

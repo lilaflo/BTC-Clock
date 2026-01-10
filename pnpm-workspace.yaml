@@ -3,4 +3,5 @@ packages:
   - frontend
 
 onlyBuiltDependencies:
+  - '@cloudworxx/tauri-plugin-mac-rounded-corners'
   - esbuild

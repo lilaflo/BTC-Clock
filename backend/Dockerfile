@@ -1,7 +1,7 @@
 # syntax = docker/dockerfile:1
 
 # Declare ARGs before FROM
-ARG NODE_VERSION=22
+ARG NODE_VERSION=24
 ARG PNPM_VERSION=9.15.4
 ARG SUPERCRONIC_VERSION=0.2.29
 ARG SUPERCRONIC=supercronic-linux-amd64

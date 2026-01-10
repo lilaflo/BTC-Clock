@@ -19,7 +19,7 @@ Choose one of the following:
 - Automatically starts Redis + Backend together
 
 ### Option 2: Local Redis
-- Node.js 22+
+- Node.js 24+
 - pnpm 9.0+
 - Redis server (installed locally)
 
